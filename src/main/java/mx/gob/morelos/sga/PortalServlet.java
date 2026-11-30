@@ -6,6 +6,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import mx.gob.morelos.sga.model.SesionUsuario;
 
 public final class PortalServlet extends HttpServlet {
     private static final Map<String, String> VIEWS = Map.ofEntries(
@@ -26,6 +28,14 @@ public final class PortalServlet extends HttpServlet {
             res.sendRedirect(req.getContextPath() + "/admin/abogados");
             return;
         }
+        if (esRutaAbogado(route)) {
+            HttpSession s = req.getSession(false);
+            Object usuario = s == null ? null : s.getAttribute(SesionUsuario.ATRIBUTO);
+            if (!(usuario instanceof SesionUsuario su) || !SesionUsuario.ROL_ABOGADO.equals(su.rol())) {
+                res.sendRedirect(req.getContextPath() + "/acceso");
+                return;
+            }
+        }
         String view = VIEWS.get(route);
         if (view == null) { res.sendError(404); return; }
         res.setContentType("text/html;charset=UTF-8");
@@ -34,5 +44,12 @@ public final class PortalServlet extends HttpServlet {
         req.setAttribute("vista", view);
         String plantilla = view.startsWith("admin-") ? "admin" : "portal";
         req.getRequestDispatcher("/WEB-INF/views/" + plantilla + ".jsp").forward(req, res);
+    }
+
+    private static boolean esRutaAbogado(String ruta) {
+        return switch (ruta) {
+            case "/audiencias", "/agenda", "/demandas", "/perfil", "/expediente", "/audiencia", "/sesion", "/registro" -> true;
+            default -> false;
+        };
     }
 }

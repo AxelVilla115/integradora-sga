@@ -4,3 +4,4 @@ wallet/
 *.p12
 *.jks
 .idea/
+database/

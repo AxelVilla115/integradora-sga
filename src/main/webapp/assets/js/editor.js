@@ -1,4 +1,4 @@
-import {cargarBorrador, guardarBorrador} from "./datos.js";
+import * as datos from "./datos.js?v=abogado-api-1";
 import {$, aviso} from "./ui.js";
 
 // Sólo se persiste el vocabulario del editor. No se aceptan atributos de eventos,
@@ -19,13 +19,17 @@ export function contenidoSeguro(html) {
   }
   return frag.innerHTML;
 }
-export function iniciarEditor(id) {
+export function iniciarEditor(id, acta) {
   $("#panel-tab").replaceChildren($("#plantilla-editor").content.cloneNode(true));
   const editor = $("#editor");
   const barra = $(".barra-editor");
   const estilo = $("#estilo");
+  const asistencia = $("#asistencia"), guardar = $("#guardar-acta"), estado = $("#estado-guardado");
   let rango = null;
-  editor.innerHTML = contenidoSeguro(cargarBorrador(id));
+  let cambios = false, guardando = false;
+  guardar.disabled = true;
+  asistencia.value = acta?.asistencia ?? "";
+  editor.innerHTML = contenidoSeguro(acta?.contenido ?? "");
   function recordar() {
     const sel = window.getSelection();
     if(sel.rangeCount && editor.contains(sel.anchorNode) && editor.contains(sel.focusNode)) {
@@ -38,11 +42,10 @@ export function iniciarEditor(id) {
       }
     }
   }
-  function persistir() {
-    try {
-      const html = editor.textContent.trim() || editor.querySelector("ul,ol,blockquote,h2,h3") ? editor.innerHTML : "";
-      guardarBorrador(id,contenidoSeguro(html));
-    } catch(err) { aviso(err.message); }
+  function actualizarEstado() {
+    cambios = true;
+    estado.textContent = "Hay cambios sin guardar.";
+    guardar.disabled = guardando || !asistencia.value.trim() || !editor.textContent.trim();
   }
   function aplicar(comando, valor = null) {
     editor.focus({preventScroll:true});
@@ -51,9 +54,26 @@ export function iniciarEditor(id) {
       sel.removeAllRanges(); sel.addRange(rango);
     }
     document.execCommand(comando,false,valor);
-    recordar(); persistir();
+    recordar(); actualizarEstado();
   }
-  editor.addEventListener("input",persistir);
+  editor.addEventListener("input",actualizarEstado);
+  asistencia.addEventListener("input",actualizarEstado);
+  guardar.onclick = async () => {
+    const texto = editor.textContent.trim();
+    if (!asistencia.value.trim() || !texto) { aviso("Registra la asistencia y el contenido del acta antes de guardar."); return; }
+    guardando = true; guardar.disabled = true; estado.textContent = "Guardando en la base de datos…";
+    try {
+      const guardada = await datos.guardarActa(id, { asistencia: asistencia.value.trim(), contenido: contenidoSeguro(editor.innerHTML) });
+      asistencia.value = guardada.asistencia;
+      editor.innerHTML = contenidoSeguro(guardada.contenido);
+      cambios = false; estado.textContent = "Acta guardada en Oracle.";
+    } catch (err) {
+      estado.textContent = "No se guardó el acta."; aviso(err.message);
+    } finally {
+      guardando = false;
+      guardar.disabled = !cambios || !asistencia.value.trim() || !editor.textContent.trim();
+    }
+  };
   editor.addEventListener("keyup",recordar);
   editor.addEventListener("mouseup",recordar);
   editor.addEventListener("focusout",recordar);

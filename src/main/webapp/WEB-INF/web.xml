@@ -13,6 +13,8 @@
   <!-- ===== API REST (backend) ===== -->
   <filter><filter-name>adminFilter</filter-name><filter-class>mx.gob.morelos.sga.filter.AdminFilter</filter-class></filter>
   <filter-mapping><filter-name>adminFilter</filter-name><url-pattern>/api/admin/*</url-pattern></filter-mapping>
+  <filter><filter-name>abogadoFilter</filter-name><filter-class>mx.gob.morelos.sga.filter.AbogadoFilter</filter-class></filter>
+  <filter-mapping><filter-name>abogadoFilter</filter-name><url-pattern>/api/abogado/*</url-pattern></filter-mapping>
 
   <servlet><servlet-name>apiAuth</servlet-name><servlet-class>mx.gob.morelos.sga.controller.AuthServlet</servlet-class></servlet>
   <servlet-mapping><servlet-name>apiAuth</servlet-name><url-pattern>/api/auth/*</url-pattern></servlet-mapping>
@@ -24,6 +26,8 @@
   <servlet-mapping><servlet-name>apiAudiencias</servlet-name><url-pattern>/api/admin/audiencias/*</url-pattern></servlet-mapping>
   <servlet><servlet-name>apiPerfil</servlet-name><servlet-class>mx.gob.morelos.sga.controller.PerfilServlet</servlet-class></servlet>
   <servlet-mapping><servlet-name>apiPerfil</servlet-name><url-pattern>/api/admin/perfil</url-pattern></servlet-mapping>
+  <servlet><servlet-name>apiAbogadoPortal</servlet-name><servlet-class>mx.gob.morelos.sga.controller.AbogadoPortalServlet</servlet-class></servlet>
+  <servlet-mapping><servlet-name>apiAbogadoPortal</servlet-name><url-pattern>/api/abogado/*</url-pattern></servlet-mapping>
 
   <session-config>
     <session-timeout>30</session-timeout>

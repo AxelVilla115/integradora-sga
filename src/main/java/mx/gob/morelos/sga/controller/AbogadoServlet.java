@@ -3,8 +3,8 @@ package mx.gob.morelos.sga.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import mx.gob.morelos.sga.dao.AbogadoDAO;
 import mx.gob.morelos.sga.model.AbogadoDatos;
+import mx.gob.morelos.sga.service.AbogadoService;
 import mx.gob.morelos.sga.util.ApiException;
 import mx.gob.morelos.sga.util.Cuerpo;
 import mx.gob.morelos.sga.util.Json;
@@ -20,41 +20,41 @@ import mx.gob.morelos.sga.util.Validador;
  *   DELETE /api/admin/abogados/{id}
  */
 public final class AbogadoServlet extends ApiServlet {
-    private final AbogadoDAO dao = new AbogadoDAO();
+    private final AbogadoService servicio = new AbogadoService();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws IOException {
         String[] ruta = segmentos(req);
-        if (ruta.length == 0) Json.escribir(res, 200, dao.listar(req.getParameter("id"), req.getParameter("nombre")));
-        else { exigirRuta(ruta, 1, null); Json.escribir(res, 200, dao.buscar(id(ruta))); }
+        if (ruta.length == 0) Json.escribir(res, 200, servicio.listar(req.getParameter("id"), req.getParameter("nombre")));
+        else { exigirRuta(ruta, 1, null); Json.escribir(res, 200, servicio.buscar(id(ruta))); }
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse res) throws IOException {
         exigirRuta(segmentos(req), 0, null);
         AbogadoDatos d = datos(Json.cuerpo(req), true);
-        Json.escribir(res, 201, dao.crear(d, usuario(req).idUsuario()));
+        Json.escribir(res, 201, servicio.crear(d, usuario(req).idUsuario()));
     }
 
     @Override
     protected void doPut(HttpServletRequest req, HttpServletResponse res) throws IOException {
         String[] ruta = segmentos(req);
         exigirRuta(ruta, 1, null);
-        Json.escribir(res, 200, dao.actualizar(id(ruta), datos(Json.cuerpo(req), false), usuario(req).idUsuario()));
+        Json.escribir(res, 200, servicio.actualizar(id(ruta), datos(Json.cuerpo(req), false), usuario(req).idUsuario()));
     }
 
     @Override
     protected void doPatch(HttpServletRequest req, HttpServletResponse res) throws IOException {
         String[] ruta = segmentos(req);
         exigirRuta(ruta, 2, "estado");
-        Json.escribir(res, 200, dao.cambiarEstado(id(ruta), Json.cuerpo(req).booleano("activo"), usuario(req).idUsuario()));
+        Json.escribir(res, 200, servicio.cambiarEstado(id(ruta), Json.cuerpo(req).booleano("activo"), usuario(req).idUsuario()));
     }
 
     @Override
     protected void doDelete(HttpServletRequest req, HttpServletResponse res) throws IOException {
         String[] ruta = segmentos(req);
         exigirRuta(ruta, 1, null);
-        dao.eliminar(id(ruta), usuario(req).idUsuario());
+        servicio.eliminar(id(ruta), usuario(req).idUsuario());
         res.setStatus(204);
     }
 

@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
+import java.util.Locale;
 import java.util.Map;
 import mx.gob.morelos.sga.dao.UsuarioDAO;
 import mx.gob.morelos.sga.model.Credencial;
@@ -43,7 +44,7 @@ public final class AuthServlet extends ApiServlet {
 
     private void login(HttpServletRequest req, HttpServletResponse res) throws IOException {
         Cuerpo b = Json.cuerpo(req);
-        String correo = b.requerido("correo", "El correo electrónico").toLowerCase();
+        String correo = b.requerido("correo", "El correo electrónico").toLowerCase(Locale.ROOT);
         String clave = b.crudo("clave");
         if (clave == null || clave.isEmpty()) throw ApiException.invalida("La contraseña es obligatoria.");
 

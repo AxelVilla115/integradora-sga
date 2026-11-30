@@ -1,12 +1,12 @@
 # SGA · Abogado de audiencia y Administración
 
-Réplica interactiva de la demostración de Morelos. La primera visita abre **Audiencias activas** con seis sesiones, los filtros en «Todas las materias» y «Todos los estados» y la cuenta de ejemplo abierta.
+Aplicación web para abogados de audiencia y administración. El portal del abogado requiere una cuenta y obtiene expedientes, audiencias, actas, solicitudes de perito y perfil de Oracle Autonomous Database.
 
 ## Portales integrados
 
-Los dos portales comparten el mismo proyecto Maven, servidor Tomcat, Bootstrap y recursos institucionales. La entrada original continúa abriendo Audiencias activas del abogado.
+Los dos portales comparten el mismo proyecto Maven, servidor Tomcat, Bootstrap y recursos institucionales. Las páginas del abogado y sus endpoints requieren una sesión de una cuenta con rol `ABOGADO_AUDIENCIAS`.
 
-- En el menú lateral de cualquiera de los dos portales, selecciona **Cambiar portal** y elige el rol en la pantalla de acceso. También puedes cerrar sesión para volver al selector.
+- En el menú lateral selecciona **Cambiar portal** para volver al selector. Ambos portales solicitan correo y contraseña de una cuenta registrada.
 - Abogado: `http://127.0.0.1:8080/sga/audiencias`.
 - Administración: `http://127.0.0.1:8080/sga/admin` (redirige a `/admin/abogados`).
 - Selector de roles: `http://127.0.0.1:8080/sga/acceso`.
@@ -20,11 +20,22 @@ Los dos portales comparten el mismo proyecto Maven, servidor Tomcat, Bootstrap y
 | Mesas | `/admin/mesas` | Filtrar por ID y materia, crear, consultar, editar, activar/desactivar. Las mesas activas e inactivas pueden editarse; editar no cambia su estado. |
 | Perfil | `/admin/perfil` | Consultar cuenta, editar correo y contraseña de ejemplo, mostrar/ocultar contraseña, cancelar y guardar. |
 
+### Flujo del abogado
+
+| Módulo | Ruta | Operaciones |
+| --- | --- | --- |
+| Audiencias | `/audiencias` | Consultar audiencias asignadas a la cuenta, filtrar por materia, estado y fecha; consultar detalles, abrir el acta o marcar una audiencia como inactiva. |
+| Demandas | `/demandas` | Consultar expedientes relacionados con audiencias asignadas y su conteo de audiencias. |
+| Agenda | `/agenda` | Ver expedientes con audiencias activas pendientes y programar otra audiencia eligiendo una mesa activa del catálogo para esa materia. |
+| Perfil | `/perfil` | Consultar nombre, apellidos, código, correo y estado; cambiar correo y/o contraseña con confirmación de la contraseña actual. |
+
+El portal también permite consultar las solicitudes de perito asociadas a la cuenta. El acta guarda asistencia y contenido en `ACTAS`; solo se edita mientras la audiencia está activa y en proceso.
+
 Las JSP administrativas están en `src/main/webapp/WEB-INF/views/admin*.jsp`, el lateral en `WEB-INF/fragments/lateral-admin.jspf`, los controladores y datos en `assets/js/admin*.js` y los estilos adicionales en `assets/css/admin.css`. `PortalServlet.java` y `WEB-INF/web.xml` incluyen las rutas de ambos portales.
 
 ### Alcance de la integración
 
-Se conservan las semillas de ambos ZIP: seis audiencias activas del abogado y ocho registros administrativos, con fechas, estados y horas que no siempre coinciden. Por ello, se mantienen separados sus datos y sesiones de demostración (`sga.demo.v1.*` y `sga.demo.v1.admin.*`); los cambios administrativos no se sincronizan con el listado del abogado. Dentro de administración, los abogados y mesas creados están disponibles para asignar audiencias. Se comparte la navegación, no una base de datos. No se incorporó autenticación real ni backend de negocio; las contraseñas son exclusivamente de demostración y no deben sustituirse por credenciales reales.
+Ambos portales usan autenticación de servidor y APIs REST con persistencia JDBC en Oracle. El abogado solo consulta expedientes que aparecen en audiencias asignadas a su cuenta. Las partes, anexos y dictámenes no están disponibles en el DDL actual y no se simulan en estas pantallas. Las solicitudes de perito sí se consultan, pero el esquema no las relaciona con un expediente. No se modificó el DDL. La configuración y rutas están en «Backend» al final de este archivo.
 
 ## Abrir en IntelliJ IDEA
 
@@ -52,14 +63,14 @@ Sitúate en la carpeta que contiene el POM y usa un JDK 17. En Windows configura
 
 Pulsa Ctrl+C para detenerlo. Para generar el WAR, ejecuta `./mvnw package` o `.\mvnw.cmd package`. El resultado queda en `target/SGA.war`.
 
-## Recorrer la demo
+## Recorrer el portal del abogado
 
-- **Audiencias.** Filtra por materia, estado o fecha. La tabla tiene desplazamiento horizontal. «Detalles» muestra las partes, los representantes, el abogado designado y los datos de esa sesión. «Agenda» abre la programación para el mismo expediente. «Registrar» está disponible en las sesiones en proceso.
-- **Demandas.** Busca `JUD` para obtener dos expedientes. En `JUD-2026-0148`, abre **Ver detalles → Audiencias → Audiencia de control → Ver detalles → Generar PDF**. En el diálogo del navegador elige guardar como PDF o cancela para volver a la sesión. El enlace de regreso recupera la pestaña Audiencias de la demanda.
-- **Agenda.** «Pendientes» contiene los seis expedientes disponibles. Programar crea una sesión independiente en estado Pendiente, con fecha, hora y mesa derivada de la materia. El historial del expediente y el listado activo incluyen la nueva sesión. Todas las fechas de referencia son fijas y se permiten fechas pasadas para repetir la grabación.
-- **Cancelar una audiencia.** En `FAM-2026-0094`, confirma la cancelación para pasar de seis audiencias a cinco sobre los datos iniciales. El expediente sigue visible en Demandas y Agenda. El historial identifica la sesión cancelada.
-- **Sucesos de la audiencia.** En la primera fila, **JUD-2026-0148 → Registrar** abre el editor vacío. El estado inicial «En proceso» pertenece a los datos y se conserva con independencia del reloj del equipo. Las pestañas son **Registro**, **Datos de la demanda**, **Audiencias**, **Peritaje** y **Anexos**. El borrador se guarda automáticamente por audiencia al escribir o aplicar formato. Puedes consultarlo en el historial de la demanda, dentro de la sesión correspondiente. «Ver / Descargar» en Anexos muestra el aviso con el nombre del documento, como en el video.
-- **Perfil.** Pulsa el lápiz para editar el correo, usa Cancelar para descartar y Guardar para validar y conservarlo. Cerrar sesión pide confirmación y lleva a una pantalla de entrada local.
+- Inicia sesión con una cuenta `ABOGADO_AUDIENCIAS` creada desde administración. Las páginas y los endpoints comprueban el rol y la sesión del servidor.
+- **Audiencias y expedientes.** Los listados se filtran sobre filas asignadas al abogado autenticado. Detalles e historiales se vuelven a autorizar en el servidor; no se confía en el identificador enviado por el navegador.
+- **Agenda.** Programa audiencias solo para expedientes ya relacionados con la cuenta. Materia y mesas activas provienen de Oracle; las validaciones de fecha, mesa y disponibilidad se ejecutan en el servidor.
+- **Acta.** Para una audiencia activa en proceso, registra asistencia y contenido. La operación inserta o actualiza la fila única de `ACTAS`; el contenido no se guarda en `localStorage`.
+- **Solicitudes de perito.** Se muestran las filas de `SOLICITUD_PERITO` enlazadas al abogado. El DDL no las enlaza con expedientes.
+- **Perfil.** Correo y contraseña se actualizan en `USUARIOS` con verificación de contraseña actual. Cerrar sesión invalida la sesión HTTP.
 
 ## Código y persistencia
 
@@ -69,16 +80,16 @@ Pulsa Ctrl+C para detenerlo. Para generar el WAR, ejecuta `./mvnw package` o `.\
 | `src/main/java/mx/gob/morelos/sga/PortalServlet.java` | Mapea rutas públicas a vistas internas; la raíz redirige a Audiencias. |
 | `src/main/webapp/WEB-INF/views/` | Plantilla general, listados, fichas, registro, perfil y acceso. |
 | `src/main/webapp/WEB-INF/fragments/` | Navegación institucional y controles del editor. |
-| `src/main/webapp/assets/js/datos.js` | Expedientes, variantes de las partes, audiencias, historiales, anexos, filtros y operaciones de la demo. |
-| `src/main/webapp/assets/js/` | Controladores visuales de listados, fichas, editor, perfil y sesión. |
+| `src/main/webapp/assets/js/datos.js` | Cliente API del abogado; usa `fetch` y cookie de sesión, sin persistencia local. |
+| `src/main/webapp/assets/js/` | Controladores asíncronos de listados, fichas, actas, perfil y sesión. |
 | `src/main/webapp/assets/css/sga.css` | Paleta, tipografía, composición, adaptación a móvil y estilos de impresión. |
 | `src/main/webapp/assets/vendor/`, `fonts/` e `img/` | Bootstrap 5.3.3, Inter, iconos SVG y PNG institucional servidos localmente. |
 
-El modelo relaciona cada audiencia con su expediente mediante el folio. Las modificaciones usan claves de `localStorage` con el prefijo `sga.demo.v1.`: una por audiencia, una por borrador y claves separadas para sesión y perfil. Cerrar sesión conserva los datos del navegador. Para empezar de cero, abre una ventana privada nueva o elimina las claves de ese prefijo del almacenamiento del sitio. Usa siempre la misma dirección para recuperar tus cambios.
+Las audiencias se enlazan al expediente por `ID_EXPEDIENTE`; el navegador usa el folio únicamente como identificador visible. Sesión, actas y cambios de perfil se manejan en servidor y Oracle, no en `localStorage`.
 
-Para incorporar una API REST, reemplaza en `datos.js` la lectura y escritura local por consultas al servicio Java y adapta los controladores para esperar las respuestas. Conserva el identificador de audiencia separado del folio del expediente. El servicio real deberá gestionar autenticación, permisos, persistencia y documentos. La pantalla Acceso de esta entrega usa una sesión simulada.
+## Referencias históricas de la interfaz anterior
 
-## Referencias y decisiones de transcripción
+Los siguientes detalles describen la versión local de demostración y no representan datos ni funcionalidades de la integración actual.
 
 - El único recurso del logo es `assets/img/morelos.png`, el PNG adjunto de 285 × 106 píxeles. Se conserva el archivo original y la composición institucional. El lateral dibuja su separador con CSS.
 - Judicial y Mercantil reproducen los representantes, teléfonos y correos visibles. En la demanda judicial aparecen Adriana Salazar Cortés y Fernando Robles Ortega. La ficha de la audiencia muestra «Fiscalía del Estado», Verónica Salazar Gómez y Alejandro Cortés Méndez. Los datos de contacto y los nombres corresponden al material de demostración.
@@ -92,12 +103,10 @@ Para incorporar una API REST, reemplaza en `datos.js` la lectura y escritura loc
 
 Los tres listados comparten `.filtros` en `assets/css/sga.css`. La flecha de cada selector es un SVG de 12 × 8 px, centrado verticalmente a 16 px del extremo derecho. Fecha conserva su selector nativo y utiliza el mismo margen. La lupa mide 16 px y tiene 10 px de separación respecto al inicio del texto. El foco verde de Audiencias y el contorno dorado de Pendientes se aplican al interactuar con el campo. En pantallas estrechas los controles pasan a dos columnas y después a una.
 
-## Ajustes de esta versión
+## Ajustes históricos de la demo
 
 - Administrador: las mesas inactivas se editan sin reactivarlas. Las audiencias usan identificadores de sesión independientes del folio; los registros antiguos se migran en el navegador sin perder sus datos. Al reactivar una sesión se valida que no exista otra en proceso para la misma demanda. Si existe, el modal muestra el error y no modifica los datos.
-- Abogado: las acciones de las tablas de Audiencias, Demandas, Pendientes y Anexos son exclusivamente iconos, con texto de ayuda y nombres accesibles. Los botones de formularios y navegación conservan sus etiquetas.
-- Perfil del abogado: nombre y apellidos en dos columnas (una en móviles), correo a todo lo ancho en una segunda fila.
-- La regla de audiencias se aplica al conjunto de datos administrativo; no existe todavía sincronización ni validación transaccional entre portales o usuarios, ya que el proyecto sigue siendo una demo local.
+- El perfil de abogado integrado carga nombre y apellidos de Oracle y conserva la composición en dos columnas.
 
 ## Pruebas documentadas en el README del portal original (históricas)
 
@@ -109,7 +118,7 @@ Los tres listados comparten `.filtros` en `assets/css/sga.css`. La flecha de cad
 - **Plataformas.** Se comprobaron los recursos locales, las respuestas HTTP y la consola del navegador durante los recorridos. Las pruebas se ejecutaron en Linux. El botón Run de IntelliJ y el script de Windows se incluyen para ejecución en el equipo de destino.
 
 
-## Verificaciones (demo anterior, histórico)
+## Verificaciones históricas de la demo
 
 - Ejecutado `node pruebas/datos.mjs` (Node.js 22): operaciones de los dos módulos de datos, filtros, validaciones, persistencia simulada, programación y cancelación del abogado y sesión independiente.
 - Comprobada la sintaxis de todos los JavaScript propios con `node --check`, las rutas del servlet frente a `web.xml`, la existencia de las vistas, los fragmentos, los recursos y símbolos SVG referenciados.
@@ -120,17 +129,18 @@ Los tres listados comparten `.filtros` en `assets/css/sga.css`. La flecha de cad
 - Pruebas automatizadas de Node.js superadas: edición de mesas inactivas, persistencia de su estado, rechazo de dos audiencias en proceso para el mismo folio, reactivación al liberar la primera, coexistencia de pendientes y generación de acciones solo icono con etiquetas accesibles.
 - Sintaxis JavaScript comprobada. La navegación local en Chromium volvió a ser bloqueada por la política del entorno (`ERR_BLOCKED_BY_ADMINISTRATOR`); la comprobación visual y el arranque real en Tomcat siguen pendientes.
 
-## Backend (JDBC + MVC) del portal de administración
+## Backend (JDBC + MVC)
 
-API REST en JSON sobre Oracle Autonomous Database. Es el backend del módulo de administración (abogados, mesas, audiencias, perfil y acceso); el front de administración ya consume esta API y no usa datos locales.
+APIs REST en JSON sobre Oracle Autonomous Database. Administración y portal del abogado usan persistencia JDBC; el abogado accede solo a datos asociados a su cuenta.
 
 ### Arquitectura
 
 | Capa | Paquete `mx.gob.morelos.sga` | Contenido |
 | --- | --- | --- |
-| Modelo | `model` | Registros inmutables (`Abogado`, `Mesa`, `Audiencia`, `Perfil`, `Credencial`, `SesionUsuario`, `AbogadoDatos`). |
-| Acceso a datos (JDBC) | `dao` | `AbogadoDAO`, `MesaDAO`, `AudienciaDAO`, `UsuarioDAO`, `AuditoriaDAO`; `Tx` gestiona conexión, commit y rollback. Solo `PreparedStatement`, sin concatenar valores en el SQL. |
-| Controlador | `controller`, `filter` | Un servlet por recurso (`ApiServlet` es la base) y `AdminFilter`, que exige sesión con rol `ADMIN_AUDIENCIAS` en `/api/admin/*`. |
+| Modelo | `model` | Records para cuentas, abogados, mesas, audiencias, actas y solicitudes. |
+| Casos de uso | `service` | `AbogadoService` coordina CRUD administrativo de abogados; `AbogadoPortalService` autoriza y coordina lecturas/escrituras del portal del abogado. |
+| Acceso a datos (JDBC) | `dao` | DAO por entidad; `Tx` gestiona conexión, commit y rollback. Las mutaciones coordinadas comparten una sola conexión. SQL parametrizado. |
+| Controlador | `controller`, `filter` | Servlets REST sobre `ApiServlet`; `AdminFilter` y `AbogadoFilter` restringen sus APIs por rol. `PortalServlet` exige rol de abogado para sus páginas. |
 | Vista | JSP/JS existentes | Sin cambios. |
 | Apoyo | `config`, `util` | Pool UCP + Wallet (`Conexion`), configuración, validaciones del DFR, hash PBKDF2, JSON, errores. |
 

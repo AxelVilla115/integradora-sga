@@ -79,31 +79,35 @@ public final class AudienciaDAO {
     // -------------------------------------------------------------- Create
     /** Programa una audiencia Pendiente para un expediente existente (DFR 4.5). */
     public Audiencia crear(String numeroExpediente, LocalDate fecha, String hora, long idMesa, long idAbogado, long idAdminUsuario) {
-        return Tx.escribir(c -> {
-            long idExpediente = bloquearExpediente(c, numeroExpediente);
-            bloquearMesa(c, idMesa);
-            validarFechaFutura(fecha);
-            validarMesaActiva(c, idMesa);
-            validarAbogadoActivo(c, idAbogado);
-            validarChoque(c, idMesa, fecha, hora, -1);
-            long id;
-            try (PreparedStatement ps = c.prepareStatement(
-                    "INSERT INTO AUDIENCIAS (ID_EXPEDIENTE, ID_MESA, ID_ABOGADO_AUDIENCIA, FECHA, HORA, ESTADO, ACTIVA) VALUES (?, ?, ?, ?, ?, ?, 1)",
-                    new String[] {"ID_AUDIENCIA"})) {
-                ps.setLong(1, idExpediente);
-                ps.setLong(2, idMesa);
-                ps.setLong(3, idAbogado);
-                ps.setDate(4, Date.valueOf(fecha));
-                ps.setString(5, hora);
-                ps.setString(6, PENDIENTE);
-                ps.executeUpdate();
-                try (ResultSet k = ps.getGeneratedKeys()) { k.next(); id = k.getLong(1); }
-            }
-            Audiencia a = leer(c, id);
-            AuditoriaDAO.registrar(c, idAdminUsuario, "AUDIENCIA", String.valueOf(id), "CREAR",
-                    "Expediente " + a.folio() + ", " + a.fecha() + " " + a.hora() + ", " + a.mesaCodigo() + ", " + a.abogadoCodigo());
-            return a;
-        });
+        return Tx.escribir(c -> crear(c, numeroExpediente, fecha, hora, idMesa, idAbogado, idAdminUsuario));
+    }
+
+    /** Variante para que otro caso de uso coordine esta escritura dentro de su transacción. */
+    public Audiencia crear(Connection c, String numeroExpediente, LocalDate fecha, String hora,
+                           long idMesa, long idAbogado, long idActorUsuario) throws SQLException {
+        long idExpediente = bloquearExpediente(c, numeroExpediente);
+        bloquearMesa(c, idMesa);
+        validarFechaFutura(fecha);
+        validarMesaActiva(c, idMesa);
+        validarAbogadoActivo(c, idAbogado);
+        validarChoque(c, idMesa, fecha, hora, -1);
+        long id;
+        try (PreparedStatement ps = c.prepareStatement(
+                "INSERT INTO AUDIENCIAS (ID_EXPEDIENTE, ID_MESA, ID_ABOGADO_AUDIENCIA, FECHA, HORA, ESTADO, ACTIVA) VALUES (?, ?, ?, ?, ?, ?, 1)",
+                new String[] {"ID_AUDIENCIA"})) {
+            ps.setLong(1, idExpediente);
+            ps.setLong(2, idMesa);
+            ps.setLong(3, idAbogado);
+            ps.setDate(4, Date.valueOf(fecha));
+            ps.setString(5, hora);
+            ps.setString(6, PENDIENTE);
+            ps.executeUpdate();
+            try (ResultSet k = ps.getGeneratedKeys()) { k.next(); id = k.getLong(1); }
+        }
+        Audiencia a = leer(c, id);
+        AuditoriaDAO.registrar(c, idActorUsuario, "AUDIENCIA", String.valueOf(id), "CREAR",
+                "Expediente " + a.folio() + ", " + a.fecha() + " " + a.hora() + ", " + a.mesaCodigo() + ", " + a.abogadoCodigo());
+        return a;
     }
 
     // -------------------------------------------------------------- Update
@@ -139,25 +143,28 @@ public final class AudienciaDAO {
      * audiencia en proceso por expediente" y que el horario siga libre.
      */
     public Audiencia cambiarEstado(long id, Boolean activa, long idAdminUsuario) {
-        return Tx.escribir(c -> {
-            Fila f = bloquearAudiencia(c, id);
-            if (FINALIZADA.equalsIgnoreCase(f.estado)) throw ApiException.regla("Una audiencia finalizada solo admite consulta.");
-            boolean destino = activa == null ? !f.activa : activa;
-            if (destino == f.activa) throw ApiException.conflicto("La audiencia ya está " + (f.activa ? "activa." : "inactiva."));
-            if (destino) {
-                bloquearExpedienteId(c, f.idExpediente);
-                bloquearMesa(c, f.idMesa);
-                if (EN_PROCESO.equalsIgnoreCase(f.estado)) validarUnaEnProceso(c, f.idExpediente, id);
-                validarChoque(c, f.idMesa, f.fecha, f.hora, id);
-            }
-            try (PreparedStatement ps = c.prepareStatement("UPDATE AUDIENCIAS SET ACTIVA = ? WHERE ID_AUDIENCIA = ?")) {
-                ps.setInt(1, destino ? 1 : 0);
-                ps.setLong(2, id);
-                ps.executeUpdate();
-            }
-            AuditoriaDAO.registrar(c, idAdminUsuario, "AUDIENCIA", String.valueOf(id), destino ? "ACTIVAR" : "DESACTIVAR", "Estado: " + f.estado);
-            return leer(c, id);
-        });
+        return Tx.escribir(c -> cambiarEstado(c, id, activa, idAdminUsuario));
+    }
+
+    /** Variante para que un caso de uso con autorización propia conserve una sola transacción. */
+    public Audiencia cambiarEstado(Connection c, long id, Boolean activa, long idActorUsuario) throws SQLException {
+        Fila f = bloquearAudiencia(c, id);
+        if (FINALIZADA.equalsIgnoreCase(f.estado)) throw ApiException.regla("Una audiencia finalizada solo admite consulta.");
+        boolean destino = activa == null ? !f.activa : activa;
+        if (destino == f.activa) throw ApiException.conflicto("La audiencia ya está " + (f.activa ? "activa." : "inactiva."));
+        if (destino) {
+            bloquearExpedienteId(c, f.idExpediente);
+            bloquearMesa(c, f.idMesa);
+            if (EN_PROCESO.equalsIgnoreCase(f.estado)) validarUnaEnProceso(c, f.idExpediente, id);
+            validarChoque(c, f.idMesa, f.fecha, f.hora, id);
+        }
+        try (PreparedStatement ps = c.prepareStatement("UPDATE AUDIENCIAS SET ACTIVA = ? WHERE ID_AUDIENCIA = ?")) {
+            ps.setInt(1, destino ? 1 : 0);
+            ps.setLong(2, id);
+            ps.executeUpdate();
+        }
+        AuditoriaDAO.registrar(c, idActorUsuario, "AUDIENCIA", String.valueOf(id), destino ? "ACTIVAR" : "DESACTIVAR", "Estado: " + f.estado);
+        return leer(c, id);
     }
 
     // ------------------------------------------------------ Apoyo / reglas

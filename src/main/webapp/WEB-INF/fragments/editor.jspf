@@ -1,5 +1,7 @@
 <%@ page pageEncoding="UTF-8" %>
 <template id="plantilla-editor">
+<div class="dos-columnas mb-3"><label class="campo" for="asistencia"><span>Asistencia</span><input id="asistencia" class="form-control" maxlength="30" required placeholder="Registra la asistencia"></label>
+<div class="campo"><span>Persistencia</span><div class="en-linea"><button type="button" class="btn boton principal" id="guardar-acta">Guardar acta</button><small id="estado-guardado" role="status">Los cambios se guardan en Oracle.</small></div></div></div>
 <section class="editor-panel"><div class="barra-editor" role="toolbar" aria-label="Formato del texto">
 <select class="form-select" aria-label="Estilo de párrafo" id="estilo"><option value="p">Texto normal</option><option value="h2">Título</option><option value="h3">Subtítulo</option><option value="blockquote">Cita</option></select>
 <span class="grupo-formato"><button type="button" data-cmd="bold" title="Negrita" aria-label="Negrita"><b>N</b></button><button type="button" data-cmd="italic" title="Cursiva" aria-label="Cursiva"><i>C</i></button><button type="button" data-cmd="underline" title="Subrayado" aria-label="Subrayado"><u>S</u></button></span>

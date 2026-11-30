@@ -5,11 +5,11 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
 /** Bitácora (tabla AUDITORIA). Se escribe dentro de la misma transacción que el cambio auditado. */
-final class AuditoriaDAO {
+public final class AuditoriaDAO {
     static final String MODULO = "AUDIENCIAS";
     private AuditoriaDAO() {}
 
-    static void registrar(Connection c, long idUsuario, String entidad, String idRegistro, String accion, String detalle) throws SQLException {
+    public static void registrar(Connection c, long idUsuario, String entidad, String idRegistro, String accion, String detalle) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement(
                 "INSERT INTO AUDITORIA (ID_USUARIO, MODULO, ENTIDAD, ID_REGISTRO_AFECTADO, ACCION, DETALLE) VALUES (?, ?, ?, ?, ?, ?)")) {
             ps.setLong(1, idUsuario);

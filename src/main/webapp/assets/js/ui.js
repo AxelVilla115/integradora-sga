@@ -1,4 +1,3 @@
-import {mesas, informe} from "./datos.js";
 export const base = document.body.dataset.base;
 export const ruta = document.body.dataset.ruta;
 export const params = new URLSearchParams(location.search);
@@ -18,7 +17,7 @@ export function fechaCorta(iso) {
   return d + " " + "ene feb mar abr may jun jul ago sep oct nov dic".split(" ")[Number(m)-1] + " " + a;
 }
 export function insignia(estado) {
-  const estilo = {"Finalizada":"fin","En proceso":"proceso","Pendiente":"pendiente","Cancelada":"cancelada"}[estado];
+  const estilo = {"Finalizada":"fin","En proceso":"proceso","Pendiente":"pendiente","Inactiva":"cancelada"}[estado];
   return `<span class="pastilla ${estilo}"><i></i>${escapar(estado)}</span>`;
 }
 export function enlace(texto, destino, icon, estilo = "") {
@@ -49,10 +48,13 @@ export function modal({titulo, leyenda = "", contenido, confirmar, peligro, simb
   <footer class="modal-pie"><button type="button" class="btn boton" data-cerrar>${volver}</button><button type="submit" class="btn boton ${peligro ? "peligro" : "principal"}">${confirmar}</button></footer></form>`;
   d.querySelectorAll("[data-cerrar]").forEach(b => b.onclick = () => d.close());
   d.onclick = e => { if(e.target === d) d.close(); };
-  d.querySelector("form").onsubmit = e => {
+  d.querySelector("form").onsubmit = async e => {
     e.preventDefault();
-    try { aceptar(new FormData(e.target)); d.close(); }
+    const boton = e.submitter;
+    if (boton) boton.disabled = true;
+    try { await aceptar(new FormData(e.target)); d.close(); }
     catch (err) { $("#error-modal").textContent = err.message; }
+    finally { if (boton) boton.disabled = false; }
   };
   d.showModal();
   (d.querySelector("input:enabled:not([readonly])") || d.querySelector("[data-cerrar]")).focus();
@@ -60,25 +62,20 @@ export function modal({titulo, leyenda = "", contenido, confirmar, peligro, simb
 export function bloqueDatos(titulo, valor) {
   return `<div><dt>${titulo}</dt><dd>${escapar(valor)}</dd></div>`;
 }
-export function datosSesion(e,a) {
-  return `<section class="panel"><header class="banda"><h2>Datos de la sesión</h2></header><dl class="cuadricula">
-  ${bloqueDatos("Fecha",fechaCorta(a.fecha))}${bloqueDatos("Hora",a.hora+" h")}${bloqueDatos("Mesa asignada",mesas[e.materia])}${bloqueDatos("Materia",e.materia)}</dl></section>`;
+export function datosSesion(a) {
+  return `<section class="panel"><header class="banda"><h2>Datos de la audiencia</h2></header><dl class="cuadricula">
+  ${bloqueDatos("Expediente",a.folio)}${bloqueDatos("Materia",a.materia)}${bloqueDatos("Fecha",fechaCorta(a.fecha))}
+  ${bloqueDatos("Hora",a.hora+" h")}${bloqueDatos("Mesa asignada",a.mesaCodigo)}</dl></section>`;
 }
-export function tarjetas(partes, compactas = false) {
-  return `<div class="dos-columnas partes ${compactas ? "internas" : ""}">${partes.map((p,i) => {
-    const rol = i ? "Demandado" : "Demandante";
-    return `<section class="panel tarjeta-parte">${compactas ? "" : `<header class="banda en-linea"><span class="simbolo">${icono("user")}</span><h3 class="etiqueta">${rol}</h3></header>`}
-    <dl>${bloqueDatos(compactas ? rol : "Nombre completo / Razón social",p.nombre)}${bloqueDatos("Representante legal",p.representante)}
-    <div class="contactos">${bloqueDatos("Número de celular",p.celular)}${bloqueDatos("Correo electrónico",p.correo)}</div></dl></section>`;
-  }).join("")}</div>`;
+export function historial(sesiones, conDetalle = false) {
+  if (!sesiones.length) return '<p class="panel lectura">No hay audiencias registradas para este expediente.</p>';
+  return sesiones.map(a => `<article class="panel fila-sesion"><div><b>Audiencia ${a.id}</b><small>${fechaCorta(a.fecha)} · ${escapar(a.hora)} h</small></div>
+    <span>${escapar(a.mesaCodigo)}</span>${insignia(a.estado)}${conDetalle ? enlace("Ver detalles",url("sesion",{id:a.id}),"eye") : ""}</article>`).join("");
 }
-export function peritaje(e, tecnico) {
-  if(e.folio !== "JUD-2026-0148") return '<div class="panel lectura">Sin dictamen pericial registrado.</div>';
-  return `<div class="peritaje"><article class="panel"><span class="avatar suave">${tecnico ? "LH" : "DL"}</span><h3>${informe.especialista}</h3><p>${informe.area}</p><hr><small>Folio ${informe.folio}</small></article>
-  <article class="panel"><div class="antetitulo">${tecnico ? "Dictamen pericial" : "Documento validado"}</div><h3>${tecnico ? "Informe técnico validado" : "Peritaje / Dictamen pericial"}</h3><p>${tecnico ? informe.tecnico : informe.dictamen}</p>${tecnico ? "" : "<small>Contenido de solo lectura</small>"}</article></div>`;
-}
-export function historial(sesiones,e,conDetalle) {
-  return sesiones.map(a => `<article class="panel fila-sesion"><div><b>${a.nombre}</b><small>${a.fecha ? fechaCorta(a.fecha)+" · "+a.hora+" h" : "Fecha sin registrar"}</small></div><span>${mesas[e.materia]}</span>${insignia(a.estado)}${conDetalle ? enlace("Ver detalles",url("sesion",{id:a.id}),"eye") : ""}</article>`).join("");
+export function listaSolicitudesPerito(solicitudes) {
+  if (!solicitudes.length) return '<p class="panel lectura">No hay solicitudes de perito registradas para esta cuenta.</p>';
+  return `<div class="tabla-scroll"><table class="table tabla"><thead><tr><th>Solicitud</th><th>Motivo</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>${solicitudes.map(s =>
+    `<tr><th scope="row">${s.id}</th><td>${escapar(s.motivo)}</td><td>${escapar(s.fecha.replace("T", " ").slice(0, 16))}</td><td>${insignia(s.estado)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 // Los enlaces funcionan con teclado, historial del navegador y URL directa.
 export function montarPestanas(opciones, pintar, inicial) {
@@ -99,7 +96,7 @@ export function montarPestanas(opciones, pintar, inicial) {
       };
       return a;
     }));
-    pintar(clave);
+    Promise.resolve(pintar(clave)).catch(err => aviso(err.message));
   }
   window.addEventListener("popstate",mostrar);
   mostrar();

@@ -6,7 +6,6 @@
 <a href="${pageContext.request.contextPath}/demandas" data-nav="demandas"><svg class="icon" aria-hidden="true"><use href="${pageContext.request.contextPath}/assets/img/iconos.svg#file"/></svg>Demandas</a>
 <a href="${pageContext.request.contextPath}/agenda" data-nav="agenda"><svg class="icon" aria-hidden="true"><use href="${pageContext.request.contextPath}/assets/img/iconos.svg#folder"/></svg>Agenda</a>
 <a href="${pageContext.request.contextPath}/perfil" data-nav="perfil"><svg class="icon" aria-hidden="true"><use href="${pageContext.request.contextPath}/assets/img/iconos.svg#user"/></svg>Perfil</a></nav>
-<footer class="pie-lateral"><strong>Cobertura estatal</strong><p>Todos los municipios<br>de Morelos</p>
-<div class="cuenta"><span class="avatar mini">JD</span><span><b>Abogado de audiencia SGA</b><small>Abogado de audiencia</small></span></div>
+<footer class="pie-lateral"><div class="cuenta"><span class="avatar mini"></span><span><b></b><small></small></span></div>
 <a class="btn boton cambiar-portal" href="${pageContext.request.contextPath}/acceso">Cambiar portal</a>
 <button id="salir" class="btn boton salir">Cerrar sesión</button></footer></div></aside>

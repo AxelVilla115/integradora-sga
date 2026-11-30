@@ -56,6 +56,10 @@ export async function iniciar() {
         correo: correo.readOnly ? undefined : correo.value.trim(),
         claveNueva: clave.readOnly ? undefined : clave.value
       });
+      const correoLateral = document.querySelector(".cuenta small");
+      const avatarLateral = document.querySelector(".cuenta .avatar");
+      if (correoLateral) correoLateral.textContent = guardado.correo;
+      if (avatarLateral) avatarLateral.textContent = guardado.correo.charAt(0).toUpperCase();
       bloquear();
       aviso("Datos de la cuenta actualizados correctamente");
     } catch (err) { aviso(err.message); }

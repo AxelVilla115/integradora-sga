@@ -33,6 +33,35 @@ public final class UsuarioDAO {
         }
     }
 
+    /** Actualiza correo y, si se proporciona, hash de contraseña de una cuenta de abogado. */
+    public void actualizarAbogado(Connection c, long idUsuario, String correo, String hash) throws SQLException {
+        String sql = hash == null
+                ? "UPDATE USUARIOS SET CORREO = ? WHERE ID_USUARIO = ?"
+                : "UPDATE USUARIOS SET CORREO = ?, CONTRASENA_HASH = ? WHERE ID_USUARIO = ?";
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            int i = 1;
+            ps.setString(i++, correo);
+            if (hash != null) ps.setString(i++, hash);
+            ps.setLong(i, idUsuario);
+            ps.executeUpdate();
+        }
+    }
+
+    public void cambiarEstado(Connection c, long idUsuario, boolean activo) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("UPDATE USUARIOS SET ACTIVO = ? WHERE ID_USUARIO = ?")) {
+            ps.setInt(1, activo ? 1 : 0);
+            ps.setLong(2, idUsuario);
+            ps.executeUpdate();
+        }
+    }
+
+    public void eliminar(Connection c, long idUsuario) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("DELETE FROM USUARIOS WHERE ID_USUARIO = ?")) {
+            ps.setLong(1, idUsuario);
+            ps.executeUpdate();
+        }
+    }
+
     public Credencial buscarPorCorreo(String correo) {
         return Tx.leer(c -> {
             try (PreparedStatement ps = c.prepareStatement(
@@ -81,33 +110,35 @@ public final class UsuarioDAO {
      * {@code nuevoCorreo} o {@code nuevaClave} pueden ser null cuando no cambian.
      */
     public Perfil actualizarCuenta(long idUsuario, String claveActual, String nuevoCorreo, String nuevaClave) {
-        Tx.escribir(c -> {
-            String hash;
-            try (PreparedStatement ps = c.prepareStatement("SELECT CONTRASENA_HASH FROM USUARIOS WHERE ID_USUARIO = ? FOR UPDATE")) {
-                ps.setLong(1, idUsuario);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (!rs.next()) throw ApiException.noEncontrada("No se encontró la cuenta.");
-                    hash = rs.getString(1);
-                }
-            }
-            if (!Seguridad.verificar(claveActual, hash)) throw ApiException.prohibida("La contraseña actual es incorrecta.");
-            StringBuilder sql = new StringBuilder("UPDATE USUARIOS SET ");
-            java.util.List<Object> p = new java.util.ArrayList<>();
-            java.util.List<String> cambios = new java.util.ArrayList<>();
-            if (nuevoCorreo != null) { sql.append("CORREO = ?"); p.add(nuevoCorreo); cambios.add("correo"); }
-            if (nuevaClave != null) {
-                if (!p.isEmpty()) sql.append(", ");
-                sql.append("CONTRASENA_HASH = ?"); p.add(Seguridad.hash(nuevaClave)); cambios.add("contraseña");
-            }
-            sql.append(" WHERE ID_USUARIO = ?");
-            p.add(idUsuario);
-            try (PreparedStatement ps = c.prepareStatement(sql.toString())) {
-                Tx.asignar(ps, p);
-                ps.executeUpdate();
-            }
-            AuditoriaDAO.registrar(c, idUsuario, "PERFIL", String.valueOf(idUsuario), "ACTUALIZAR", "Campos modificados: " + String.join(", ", cambios));
-            return null;
-        });
+        Tx.escribir(c -> { actualizarCuenta(c, idUsuario, claveActual, nuevoCorreo, nuevaClave); return null; });
         return perfil(idUsuario);
+    }
+
+    /** Variante transaccional para coordinar el cambio desde un servicio de perfil. */
+    public void actualizarCuenta(Connection c, long idUsuario, String claveActual, String nuevoCorreo, String nuevaClave) throws SQLException {
+        String hash;
+        try (PreparedStatement ps = c.prepareStatement("SELECT CONTRASENA_HASH FROM USUARIOS WHERE ID_USUARIO = ? FOR UPDATE")) {
+            ps.setLong(1, idUsuario);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) throw ApiException.noEncontrada("No se encontró la cuenta.");
+                hash = rs.getString(1);
+            }
+        }
+        if (!Seguridad.verificar(claveActual, hash)) throw ApiException.prohibida("La contraseña actual es incorrecta.");
+        StringBuilder sql = new StringBuilder("UPDATE USUARIOS SET ");
+        java.util.List<Object> p = new java.util.ArrayList<>();
+        java.util.List<String> cambios = new java.util.ArrayList<>();
+        if (nuevoCorreo != null) { sql.append("CORREO = ?"); p.add(nuevoCorreo); cambios.add("correo"); }
+        if (nuevaClave != null) {
+            if (!p.isEmpty()) sql.append(", ");
+            sql.append("CONTRASENA_HASH = ?"); p.add(Seguridad.hash(nuevaClave)); cambios.add("contraseña");
+        }
+        sql.append(" WHERE ID_USUARIO = ?");
+        p.add(idUsuario);
+        try (PreparedStatement ps = c.prepareStatement(sql.toString())) {
+            Tx.asignar(ps, p);
+            ps.executeUpdate();
+        }
+        AuditoriaDAO.registrar(c, idUsuario, "PERFIL", String.valueOf(idUsuario), "ACTUALIZAR", "Campos modificados: " + String.join(", ", cambios));
     }
 }
