@@ -1,0 +1,6 @@
+target/
+wallet/
+*.sso
+*.p12
+*.jks
+.idea/

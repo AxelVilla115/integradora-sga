@@ -1,0 +1,33 @@
+/* Complemento del portal de administración. Se carga después de sga.css y solo añade lo que no existe. */
+.marca-barra{display:flex;align-items:center;gap:12px;min-width:0}
+.logo-sga{display:inline-grid;place-items:center;flex:none;width:38px;height:38px;border-radius:9px;background:var(--lateral);color:#e8e4b8;font-size:12px;font-weight:800;letter-spacing:.04em}
+.cabecera .entre{align-items:flex-end}
+.cabecera .entre>div>p:last-child{margin-top:6px;color:var(--muted)}
+@media(min-width:1201px){.cabecera .entre>div>p:last-child{font-size:15.5px;line-height:26px}}
+.filtros-dos{grid-template-columns:minmax(0,1fr) minmax(0,1fr) max-content}
+.boton.icono{width:36px;min-width:36px;padding:0}
+.boton.icono .icon{width:16px;height:16px}
+.pastilla.inactivo{color:#666c63;background:#eeefe9}
+.pastilla.inactivo i{background:#939c8c}
+.volver{cursor:pointer}
+.campo,.campo-lapiz{min-width:0}
+.campo>label,.campo-lapiz>label{display:block}
+.campo-lapiz small{font-weight:400;letter-spacing:normal;text-transform:none;margin-top:9px}
+.tarjeta-form .dos-columnas{row-gap:24px}
+.cuerpo-perfil>.dos-columnas+.dos-columnas{margin-top:24px}
+.con-acciones{display:block;position:relative}
+.con-acciones input{padding-right:54px}
+.con-acciones:has(.botones button+button) input{padding-right:94px}
+.con-acciones .botones{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;gap:4px}
+.con-lapiz input{padding-right:54px}
+.modal-cab small{margin-top:4px}
+.modal-cuerpo .campo+.campo{margin-top:0}
+.cuerpo-perfil .error{margin-top:20px}
+@media(max-width:750px){
+  .cuerpo-perfil>.dos-columnas,.tarjeta-form .dos-columnas{grid-template-columns:1fr}
+  .logo-sga{width:32px;height:32px}
+}
+
+/* Mantener los filtros de administración adaptables, como los del abogado. */
+@media(max-width:750px){.filtros-dos{grid-template-columns:repeat(2,minmax(0,1fr))}.cabecera .entre{align-items:flex-start;flex-wrap:wrap}}
+@media(max-width:460px){.filtros-dos{grid-template-columns:1fr}}

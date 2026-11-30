@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee" version="6.0" metadata-complete="true">
+  <display-name>SGA</display-name>
+  <servlet><servlet-name>portal</servlet-name><servlet-class>mx.gob.morelos.sga.PortalServlet</servlet-class></servlet>
+  <servlet-mapping><servlet-name>portal</servlet-name>
+    <url-pattern>/inicio</url-pattern><url-pattern>/audiencias</url-pattern><url-pattern>/agenda</url-pattern>
+    <url-pattern>/demandas</url-pattern><url-pattern>/perfil</url-pattern><url-pattern>/expediente</url-pattern>
+    <url-pattern>/audiencia</url-pattern><url-pattern>/sesion</url-pattern><url-pattern>/registro</url-pattern><url-pattern>/acceso</url-pattern>
+    <url-pattern>/admin</url-pattern><url-pattern>/admin/abogados</url-pattern><url-pattern>/admin/audiencias</url-pattern>
+    <url-pattern>/admin/mesas</url-pattern><url-pattern>/admin/perfil</url-pattern>
+  </servlet-mapping>
+
+  <!-- ===== API REST (backend) ===== -->
+  <filter><filter-name>adminFilter</filter-name><filter-class>mx.gob.morelos.sga.filter.AdminFilter</filter-class></filter>
+  <filter-mapping><filter-name>adminFilter</filter-name><url-pattern>/api/admin/*</url-pattern></filter-mapping>
+
+  <servlet><servlet-name>apiAuth</servlet-name><servlet-class>mx.gob.morelos.sga.controller.AuthServlet</servlet-class></servlet>
+  <servlet-mapping><servlet-name>apiAuth</servlet-name><url-pattern>/api/auth/*</url-pattern></servlet-mapping>
+  <servlet><servlet-name>apiAbogados</servlet-name><servlet-class>mx.gob.morelos.sga.controller.AbogadoServlet</servlet-class></servlet>
+  <servlet-mapping><servlet-name>apiAbogados</servlet-name><url-pattern>/api/admin/abogados/*</url-pattern></servlet-mapping>
+  <servlet><servlet-name>apiMesas</servlet-name><servlet-class>mx.gob.morelos.sga.controller.MesaServlet</servlet-class></servlet>
+  <servlet-mapping><servlet-name>apiMesas</servlet-name><url-pattern>/api/admin/mesas/*</url-pattern><url-pattern>/api/admin/materias</url-pattern></servlet-mapping>
+  <servlet><servlet-name>apiAudiencias</servlet-name><servlet-class>mx.gob.morelos.sga.controller.AudienciaServlet</servlet-class></servlet>
+  <servlet-mapping><servlet-name>apiAudiencias</servlet-name><url-pattern>/api/admin/audiencias/*</url-pattern></servlet-mapping>
+  <servlet><servlet-name>apiPerfil</servlet-name><servlet-class>mx.gob.morelos.sga.controller.PerfilServlet</servlet-class></servlet>
+  <servlet-mapping><servlet-name>apiPerfil</servlet-name><url-pattern>/api/admin/perfil</url-pattern></servlet-mapping>
+
+  <session-config>
+    <session-timeout>30</session-timeout>
+    <cookie-config><http-only>true</http-only></cookie-config>
+  </session-config>
+  <welcome-file-list><welcome-file>inicio</welcome-file></welcome-file-list>
+</web-app>

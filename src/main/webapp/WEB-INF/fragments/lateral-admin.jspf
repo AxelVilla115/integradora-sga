@@ -1,0 +1,12 @@
+<%@ page pageEncoding="UTF-8" %>
+<button class="velo-menu" aria-label="Cerrar menú" hidden></button>
+<aside id="lateral"><div class="marca"><img src="${pageContext.request.contextPath}/assets/img/morelos.png" width="285" height="106" alt="Gobierno del Estado de Morelos · La tierra que nos une"></div>
+<div class="lateral-interior"><p class="nombre-portal">PORTAL DE ADMINISTRACIÓN</p>
+<nav aria-label="Menú principal"><a href="${pageContext.request.contextPath}/admin/abogados" data-nav="abogados"><svg class="icon" aria-hidden="true"><use href="${pageContext.request.contextPath}/assets/img/iconos.svg#scale"/></svg>Abogados de audiencia</a>
+<a href="${pageContext.request.contextPath}/admin/audiencias" data-nav="audiencias"><svg class="icon" aria-hidden="true"><use href="${pageContext.request.contextPath}/assets/img/iconos.svg#calendar"/></svg>Audiencias</a>
+<a href="${pageContext.request.contextPath}/admin/mesas" data-nav="mesas"><svg class="icon" aria-hidden="true"><use href="${pageContext.request.contextPath}/assets/img/iconos.svg#table"/></svg>Mesas</a>
+<a href="${pageContext.request.contextPath}/admin/perfil" data-nav="perfil"><svg class="icon" aria-hidden="true"><use href="${pageContext.request.contextPath}/assets/img/iconos.svg#user"/></svg>Perfil</a></nav>
+<footer class="pie-lateral"><strong>Cobertura estatal</strong><p>Todos los municipios<br>de Morelos</p>
+<div class="cuenta"><span class="avatar mini"></span><span><b></b><small></small></span></div>
+<a class="btn boton cambiar-portal" href="${pageContext.request.contextPath}/acceso">Cambiar portal</a>
+<button id="salir" type="button" class="btn boton salir">Cerrar sesión</button></footer></div></aside>

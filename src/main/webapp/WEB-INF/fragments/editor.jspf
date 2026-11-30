@@ -1,0 +1,10 @@
+<%@ page pageEncoding="UTF-8" %>
+<template id="plantilla-editor">
+<section class="editor-panel"><div class="barra-editor" role="toolbar" aria-label="Formato del texto">
+<select class="form-select" aria-label="Estilo de párrafo" id="estilo"><option value="p">Texto normal</option><option value="h2">Título</option><option value="h3">Subtítulo</option><option value="blockquote">Cita</option></select>
+<span class="grupo-formato"><button type="button" data-cmd="bold" title="Negrita" aria-label="Negrita"><b>N</b></button><button type="button" data-cmd="italic" title="Cursiva" aria-label="Cursiva"><i>C</i></button><button type="button" data-cmd="underline" title="Subrayado" aria-label="Subrayado"><u>S</u></button></span>
+<span class="grupo-formato"><button type="button" data-cmd="insertUnorderedList" aria-label="Viñetas" title="Viñetas">• Lista</button><button type="button" data-cmd="insertOrderedList" aria-label="Lista numerada" title="Lista numerada">1. Lista</button></span>
+<span class="grupo-formato"><button type="button" data-cmd="justifyLeft" aria-label="Alinear a la izquierda">Izq.</button><button type="button" data-cmd="justifyCenter" aria-label="Centrar">Centro</button><button type="button" data-cmd="justifyRight" aria-label="Alinear a la derecha">Der.</button><button type="button" data-cmd="justifyFull" aria-label="Justificar">Justificar</button></span>
+<span class="grupo-formato"><button type="button" data-cmd="undo" title="Deshacer" aria-label="Deshacer">↶</button><button type="button" data-cmd="redo" title="Rehacer" aria-label="Rehacer">↷</button></span></div>
+<div id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Registro de audiencia" data-placeholder="Comienza a redactar los sucesos, intervenciones, acuerdos y determinaciones de la audiencia..."></div>
+</section></template>
