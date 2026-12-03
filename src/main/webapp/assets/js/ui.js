@@ -17,7 +17,7 @@ export function fechaCorta(iso) {
   return d + " " + "ene feb mar abr may jun jul ago sep oct nov dic".split(" ")[Number(m)-1] + " " + a;
 }
 export function insignia(estado) {
-  const estilo = {"Finalizada":"fin","En proceso":"proceso","Pendiente":"pendiente","Inactiva":"cancelada"}[estado];
+  const estilo = {"Finalizada":"fin","En curso":"proceso","En proceso":"proceso","Pendiente":"pendiente","Inactiva":"cancelada"}[estado];
   return `<span class="pastilla ${estilo}"><i></i>${escapar(estado)}</span>`;
 }
 export function enlace(texto, destino, icon, estilo = "") {
@@ -71,11 +71,6 @@ export function historial(sesiones, conDetalle = false) {
   if (!sesiones.length) return '<p class="panel lectura">No hay audiencias registradas para este expediente.</p>';
   return sesiones.map(a => `<article class="panel fila-sesion"><div><b>Audiencia ${a.id}</b><small>${fechaCorta(a.fecha)} · ${escapar(a.hora)} h</small></div>
     <span>${escapar(a.mesaCodigo)}</span>${insignia(a.estado)}${conDetalle ? enlace("Ver detalles",url("sesion",{id:a.id}),"eye") : ""}</article>`).join("");
-}
-export function listaSolicitudesPerito(solicitudes) {
-  if (!solicitudes.length) return '<p class="panel lectura">No hay solicitudes de perito registradas para esta cuenta.</p>';
-  return `<div class="tabla-scroll"><table class="table tabla"><thead><tr><th>Solicitud</th><th>Motivo</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>${solicitudes.map(s =>
-    `<tr><th scope="row">${s.id}</th><td>${escapar(s.motivo)}</td><td>${escapar(s.fecha.replace("T", " ").slice(0, 16))}</td><td>${insignia(s.estado)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 // Los enlaces funcionan con teclado, historial del navegador y URL directa.
 export function montarPestanas(opciones, pintar, inicial) {

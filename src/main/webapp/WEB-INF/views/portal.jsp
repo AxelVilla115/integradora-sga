@@ -4,7 +4,7 @@
 <title>SGA · Portal del abogado de audiencia</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/vendor/bootstrap.min.css">
-<link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/sga.css"></head>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/sga.css?v=demanda-resolucion-1"></head>
 <body data-ruta="${ruta}" data-base="${pageContext.request.contextPath}">
 <a class="saltar" href="#contenido">Saltar al contenido</a>
 <%@ include file="../fragments/lateral.jspf" %>
@@ -13,5 +13,5 @@
 <dialog id="dialogo" aria-labelledby="titulo-modal"></dialog>
 <div id="avisos" role="status" aria-live="polite"></div>
 <script src="${pageContext.request.contextPath}/assets/vendor/bootstrap.bundle.min.js" defer></script>
-<script type="module" src="${pageContext.request.contextPath}/assets/js/portal.js"></script>
+<script type="module" src="${pageContext.request.contextPath}/assets/js/portal.js?v=demanda-resolucion-1"></script>
 </body></html>

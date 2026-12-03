@@ -1,5 +1,5 @@
-import * as datos from "./datos.js?v=abogado-api-1";
-import { $, ruta, url, params, icono, insignia, enlaceIcono, botonTabla, fechaCorta, escapar, aviso, modal } from "./ui.js";
+import * as datos from "./datos.js?v=demanda-resolucion-1";
+import { $, ruta, url, params, icono, insignia, enlaceIcono, botonTabla, fechaCorta, escapar, aviso, modal } from "./ui.js?v=demanda-resolucion-1";
 
 export function iniciarListado() {
   const aud = ruta === "audiencias", agenda = ruta === "agenda", form = $("#filtros");
@@ -8,15 +8,16 @@ export function iniciarListado() {
   function acciones(item) {
     if (!aud) {
       const detalle = enlaceIcono("Ver expediente", url("expediente", { folio: item.folio, desde: ruta }), "eye");
-      return agenda ? botonTabla("Programar audiencia", "calendar", "principal", { programar: item.folio, materia: item.materia }) + detalle : detalle;
+      if (agenda) return botonTabla("Programar audiencia", "calendar", "principal", { programar: item.folio, materia: item.materia }) + detalle;
+      if (ruta === "demandas") return botonTabla("Programar nueva audiencia", "calendar", "principal",
+        { programar: item.folio, materia: item.materia }, !item.activa) + detalle;
+      return detalle;
     }
     const ver = enlaceIcono("Detalles", url("audiencia", { id: item.id }), "eye");
-    const registrar = item.estado === "En proceso"
-      ? enlaceIcono("Registrar acta", url("registro", { id: item.id }), "gavel", "principal")
-      : botonTabla("Registrar acta (solo disponible en proceso)", "gavel", "", {}, true);
-    const cancelar = item.activa && item.estado !== "Finalizada"
-      ? botonTabla("Cancelar audiencia", "close", "cancelar", { cancelar: item.id }) : "";
-    return enlaceIcono("Agenda", url("agenda", { programar: item.folio, materia: item.materia }), "calendar", "dorado") + ver + registrar + cancelar;
+    const enCurso = item.estado === "En curso" || item.estado === "En proceso";
+    const registrar = botonTabla("Registro de audiencia", "gavel", "principal", { registro: item.id }, !item.activa || !enCurso);
+    const cancelar = botonTabla("Cancelar audiencia", "close", "cancelar", { cancelar: item.id }, !item.activa || item.estado === "Finalizada");
+    return ver + registrar + cancelar;
   }
 
   function actualizarMaterias() {
@@ -43,11 +44,10 @@ export function iniciarListado() {
         && (!filtros.estado || a.estado === filtros.estado)
         && (!filtros.fecha || a.fecha === filtros.fecha));
     } else {
-      try { items = await datos.listarExpedientes(); }
+      try { items = await (agenda ? datos.listarAgenda() : ruta === "demandas" ? datos.listarDemandas() : datos.listarExpedientes()); }
       catch (err) { if (mio === ticket) aviso(err.message); return; }
       items = items.filter(e => (!filtros.materia || e.materia === filtros.materia)
-        && (!filtros.folio || e.folio.toLowerCase().includes(filtros.folio.trim().toLowerCase()))
-        && (!agenda || e.pendientes > 0));
+        && (!filtros.folio || e.folio.toLowerCase().includes(filtros.folio.trim().toLowerCase())));
     }
     if (mio !== ticket) return;
     actualizarMaterias();
@@ -56,14 +56,14 @@ export function iniciarListado() {
         <td><strong class="sin-corte">${fechaCorta(item.fecha)}</strong><small>${icono("clock")} ${escapar(item.hora)} h</small></td>
         <td>${escapar(item.mesaCodigo)}</td><td>${insignia(item.estado)}</td><td><div class="acciones-fila">${acciones(item)}</div></td></tr>`
       : `<tr><th scope="row" class="folio">${escapar(item.folio)}</th><td>${escapar(item.materia)}</td>
-        <td>${item.totalAudiencias} (${item.pendientes} pendientes)</td><td><div class="acciones-fila">${acciones(item)}</div></td></tr>`).join("");
+        <td>${agenda ? "Sin programar" : `${item.totalAudiencias} (${item.pendientes} pendientes)`}</td><td><div class="acciones-fila">${acciones(item)}</div></td></tr>`).join("");
     const n = items.length, plural = n === 1 ? "" : "s";
-    $("#contador").textContent = aud ? `${n} audiencia${plural} registrada${plural}`
-      : agenda ? `${n} expediente${plural} con audiencias pendientes`
-      : `${n} expediente${plural} registrado${plural}`;
+    $("#contador").textContent = aud ? `${n} audiencia${plural} programada${plural}`
+      : agenda ? `${n} demanda${plural} pendiente${plural} de programar`
+      : `${n} demanda${plural} registrada${plural}`;
     const vacio = $("#vacio"); vacio.hidden = !!n;
     if (!n) {
-      const entidad = aud ? "audiencias" : agenda ? "expedientes con audiencias pendientes" : "expedientes";
+      const entidad = aud ? "audiencias" : agenda ? "demandas pendientes de programar" : "demandas";
       vacio.innerHTML = `${icono(aud ? "calendar" : "file")}<p>No hay ${entidad} con estos filtros</p><button class="texto-enlace" id="limpiar">Restablecer filtros</button>`;
       $("#limpiar").onclick = () => { form.reset(); };
     }
@@ -95,20 +95,22 @@ export function iniciarListado() {
     const btn = evt.target.closest("button");
     if (!btn || btn.disabled) return;
     if (btn.dataset.programar) { await programar(btn.dataset.programar, btn.dataset.materia); return; }
+    if (btn.dataset.registro) { location.href = url("registro", { id: btn.dataset.registro }); return; }
     if (btn.dataset.cancelar) {
       modal({ titulo: "Cancelar audiencia", confirmar: "Confirmar cancelación", volver: "Volver", peligro: true, simbolo: "close",
-        contenido: `<p>¿Confirmas la cancelación de la audiencia ${escapar(btn.dataset.cancelar)}? Se conservará como inactiva en el registro.</p>`,
-        aceptar: async () => { await datos.cancelar(btn.dataset.cancelar); await pintar(); aviso("La audiencia quedó inactiva."); }
+        contenido: `<p>¿Confirmas la cancelación de la audiencia ${escapar(btn.dataset.cancelar)}? La demanda volverá a aparecer en la agenda para programarla de nuevo.</p>`,
+        aceptar: async () => { await datos.cancelar(btn.dataset.cancelar); await pintar(); aviso("La demanda regresó a la agenda sin programar."); }
       });
     }
   };
   window.addEventListener("pageshow", pintar);
   pintar();
+  if (aud) window.setInterval(() => { if (!document.hidden) pintar(); }, 30000);
   if (agenda && params.has("programar")) {
     const folio = params.get("programar");
     const materia = params.get("materia");
     history.replaceState(null, "", url("agenda"));
-    datos.listarExpedientes().then(lista => {
+    datos.listarAgenda().then(lista => {
       const caso = lista.find(x => x.folio === folio && (!materia || x.materia === materia));
       if (caso) programar(caso.folio, caso.materia);
     }).catch(err => aviso(err.message));

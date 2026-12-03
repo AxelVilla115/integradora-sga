@@ -1,7 +1,6 @@
 <%@ page pageEncoding="UTF-8" %>
 <template id="plantilla-editor">
-<div class="dos-columnas mb-3"><label class="campo" for="asistencia"><span>Asistencia</span><input id="asistencia" class="form-control" maxlength="30" required placeholder="Registra la asistencia"></label>
-<div class="campo"><span>Persistencia</span><div class="en-linea"><button type="button" class="btn boton principal" id="guardar-acta">Guardar acta</button><small id="estado-guardado" role="status">Los cambios se guardan en Oracle.</small></div></div></div>
+<div class="acta-contenido">
 <section class="editor-panel"><div class="barra-editor" role="toolbar" aria-label="Formato del texto">
 <select class="form-select" aria-label="Estilo de párrafo" id="estilo"><option value="p">Texto normal</option><option value="h2">Título</option><option value="h3">Subtítulo</option><option value="blockquote">Cita</option></select>
 <span class="grupo-formato"><button type="button" data-cmd="bold" title="Negrita" aria-label="Negrita"><b>N</b></button><button type="button" data-cmd="italic" title="Cursiva" aria-label="Cursiva"><i>C</i></button><button type="button" data-cmd="underline" title="Subrayado" aria-label="Subrayado"><u>S</u></button></span>
@@ -9,4 +8,6 @@
 <span class="grupo-formato"><button type="button" data-cmd="justifyLeft" aria-label="Alinear a la izquierda">Izq.</button><button type="button" data-cmd="justifyCenter" aria-label="Centrar">Centro</button><button type="button" data-cmd="justifyRight" aria-label="Alinear a la derecha">Der.</button><button type="button" data-cmd="justifyFull" aria-label="Justificar">Justificar</button></span>
 <span class="grupo-formato"><button type="button" data-cmd="undo" title="Deshacer" aria-label="Deshacer">↶</button><button type="button" data-cmd="redo" title="Rehacer" aria-label="Rehacer">↷</button></span></div>
 <div id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Registro de audiencia" data-placeholder="Comienza a redactar los sucesos, intervenciones, acuerdos y determinaciones de la audiencia..."></div>
-</section></template>
+</section><footer class="editor-pie"><span>Registro de audiencia</span><span id="estado-guardado" role="status">Guardado manual</span></footer>
+<label class="opcion-resolutiva"><input id="acta-resolutiva" type="checkbox"><span><strong>Acta resolutiva</strong><small>Al finalizar, desactivará la demanda y las audiencias relacionadas.</small></span></label>
+<div class="acciones-acta"><button type="button" class="btn boton" id="reprogramar-audiencia">Reprogramar audiencia</button><button type="button" class="btn boton principal" id="guardar-acta">Guardar registro</button></div></div></template>

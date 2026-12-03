@@ -51,8 +51,8 @@ export const materias = () => materiasCache ??= api("GET", "/admin/materias").ca
 export const todasMesas = () => api("GET", "/admin/mesas");
 export const listarMesas = f => api("GET", "/admin/mesas" + consulta({ id: f?.id, materia: f?.materia }));
 export const consultarMesa = id => api("GET", "/admin/mesas/" + id);
-export const crearMesa = materia => api("POST", "/admin/mesas", { materia });
-export const actualizarMesa = (id, materia) => api("PUT", "/admin/mesas/" + id, { materia });
+export const crearMesa = datos => api("POST", "/admin/mesas", datos);
+export const actualizarMesa = (id, datos) => api("PUT", "/admin/mesas/" + id, datos);
 export const alternarMesa = id => api("PATCH", "/admin/mesas/" + id + "/estado", {});
 
 // ---- Audiencias

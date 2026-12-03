@@ -1,8 +1,8 @@
-import * as datos from "./datos.js?v=abogado-api-1";
+import * as datos from "./datos.js?v=demanda-resolucion-1";
 import * as admin from "./admin-datos.js";
 import { $, ruta, params, url, aviso, modal } from "./ui.js";
-import { iniciarListado } from "./listados.js?v=agenda-db-2";
-import { iniciarFicha } from "./fichas.js";
+import { iniciarListado } from "./listados.js?v=demanda-resolucion-1";
+import { iniciarFicha } from "./fichas.js?v=demanda-resolucion-1";
 
 function iniciales(cuenta) {
   return (cuenta.nombre + " " + cuenta.apellidos).split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join("").toUpperCase();

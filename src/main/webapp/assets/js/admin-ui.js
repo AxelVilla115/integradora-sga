@@ -2,7 +2,7 @@
 import { $, base, icono, escapar, aviso, fechaCorta } from "./ui.js";
 export { $, icono, escapar, aviso, fechaCorta };
 
-const ESTILO = { Activo: "", Activa: "", Inactivo: "inactivo", Inactiva: "inactivo", Finalizada: "fin", "En proceso": "proceso", Pendiente: "pendiente" };
+const ESTILO = { Activo: "", Activa: "", Inactivo: "inactivo", Inactiva: "inactivo", Finalizada: "fin", "En curso": "proceso", "En proceso": "proceso", Pendiente: "pendiente" };
 export const pastilla = estado => `<span class="pastilla ${ESTILO[estado] ?? ""}"><i></i>${escapar(estado)}</span>`;
 
 // Botón de acción de tabla: solo icono, con title y aria-label descriptivos.

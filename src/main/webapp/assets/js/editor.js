@@ -24,12 +24,13 @@ export function iniciarEditor(id, acta) {
   const editor = $("#editor");
   const barra = $(".barra-editor");
   const estilo = $("#estilo");
-  const asistencia = $("#asistencia"), guardar = $("#guardar-acta"), estado = $("#estado-guardado");
+  const resolutiva = $("#acta-resolutiva");
+  const guardar = $("#guardar-acta"), estado = $("#estado-guardado");
   let rango = null;
   let cambios = false, guardando = false;
   guardar.disabled = true;
-  asistencia.value = acta?.asistencia ?? "";
   editor.innerHTML = contenidoSeguro(acta?.contenido ?? "");
+  resolutiva.checked = Boolean(acta?.resolutiva);
   function recordar() {
     const sel = window.getSelection();
     if(sel.rangeCount && editor.contains(sel.anchorNode) && editor.contains(sel.focusNode)) {
@@ -45,7 +46,7 @@ export function iniciarEditor(id, acta) {
   function actualizarEstado() {
     cambios = true;
     estado.textContent = "Hay cambios sin guardar.";
-    guardar.disabled = guardando || !asistencia.value.trim() || !editor.textContent.trim();
+    guardar.disabled = guardando || !editor.textContent.trim();
   }
   function aplicar(comando, valor = null) {
     editor.focus({preventScroll:true});
@@ -57,21 +58,20 @@ export function iniciarEditor(id, acta) {
     recordar(); actualizarEstado();
   }
   editor.addEventListener("input",actualizarEstado);
-  asistencia.addEventListener("input",actualizarEstado);
+  resolutiva.addEventListener("change",actualizarEstado);
   guardar.onclick = async () => {
     const texto = editor.textContent.trim();
-    if (!asistencia.value.trim() || !texto) { aviso("Registra la asistencia y el contenido del acta antes de guardar."); return; }
+    if (!texto) { aviso("Escribe el registro de sucesos antes de guardar."); return; }
     guardando = true; guardar.disabled = true; estado.textContent = "Guardando en la base de datos…";
     try {
-      const guardada = await datos.guardarActa(id, { asistencia: asistencia.value.trim(), contenido: contenidoSeguro(editor.innerHTML) });
-      asistencia.value = guardada.asistencia;
+      const guardada = await datos.guardarActa(id, { contenido: contenidoSeguro(editor.innerHTML), resolutiva: resolutiva.checked });
       editor.innerHTML = contenidoSeguro(guardada.contenido);
-      cambios = false; estado.textContent = "Acta guardada en Oracle.";
+      cambios = false; estado.textContent = "Guardado manual";
     } catch (err) {
       estado.textContent = "No se guardó el acta."; aviso(err.message);
     } finally {
       guardando = false;
-      guardar.disabled = !cambios || !asistencia.value.trim() || !editor.textContent.trim();
+      guardar.disabled = !cambios || !editor.textContent.trim();
     }
   };
   editor.addEventListener("keyup",recordar);

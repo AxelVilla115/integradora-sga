@@ -1,8 +1,8 @@
-import * as datos from "./admin-datos.js";
+import * as datos from "./admin-datos.js?v=mesa-materias-2";
 import { $, ruta, url, aviso } from "./ui.js";
 import * as abogados from "./admin-abogados.js";
 import * as audiencias from "./admin-audiencias.js";
-import * as mesas from "./admin-mesas.js";
+import * as mesas from "./admin-mesas.js?v=mesa-materias-2";
 import * as perfil from "./admin-perfil.js";
 
 const VISTAS = { "admin-abogados": abogados, "admin-audiencias": audiencias, "admin-mesas": mesas, "admin-perfil": perfil };

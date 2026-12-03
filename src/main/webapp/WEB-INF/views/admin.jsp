@@ -14,5 +14,5 @@
 <dialog id="dialogo" aria-labelledby="titulo-modal"></dialog>
 <div id="avisos" role="status" aria-live="polite"></div>
 <script src="${pageContext.request.contextPath}/assets/vendor/bootstrap.bundle.min.js" defer></script>
-<script type="module" src="${pageContext.request.contextPath}/assets/js/admin.js"></script>
+<script type="module" src="${pageContext.request.contextPath}/assets/js/admin.js?v=mesa-materias-2"></script>
 </body></html>

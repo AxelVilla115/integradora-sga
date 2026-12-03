@@ -24,9 +24,9 @@ Los dos portales comparten el mismo proyecto Maven, servidor Tomcat, Bootstrap y
 
 | Módulo | Ruta | Operaciones |
 | --- | --- | --- |
-| Audiencias | `/audiencias` | Consultar audiencias asignadas a la cuenta, filtrar por materia, estado y fecha; consultar detalles, abrir el acta o marcar una audiencia como inactiva. |
-| Demandas | `/demandas` | Consultar expedientes relacionados con audiencias asignadas y su conteo de audiencias. |
-| Agenda | `/agenda` | Ver expedientes con audiencias activas pendientes y programar otra audiencia eligiendo una mesa activa del catálogo para esa materia. |
+| Audiencias | `/audiencias` | Consultar las audiencias programadas en expedientes y mesas asignados al abogado; filtrar por materia, estado y fecha, consultar detalles, abrir el acta o cancelarlas. |
+| Demandas | `/demandas` | Consultar demandas de la materia de las mesas asignadas al abogado, capturadas en `OFICIALIA_REGISTROS`, con el conteo de audiencias. |
+| Agenda | `/agenda` | Ver demandas registradas con expediente y sin audiencia programada; programar en una mesa activa asignada al abogado para esa materia. |
 | Perfil | `/perfil` | Consultar nombre, apellidos, código, correo y estado; cambiar correo y/o contraseña con confirmación de la contraseña actual. |
 
 El portal también permite consultar las solicitudes de perito asociadas a la cuenta. El acta guarda asistencia y contenido en `ACTAS`; solo se edita mientras la audiencia está activa y en proceso.
@@ -35,7 +35,9 @@ Las JSP administrativas están en `src/main/webapp/WEB-INF/views/admin*.jsp`, el
 
 ### Alcance de la integración
 
-Ambos portales usan autenticación de servidor y APIs REST con persistencia JDBC en Oracle. El abogado solo consulta expedientes que aparecen en audiencias asignadas a su cuenta. Las partes, anexos y dictámenes no están disponibles en el DDL actual y no se simulan en estas pantallas. Las solicitudes de perito sí se consultan, pero el esquema no las relaciona con un expediente. No se modificó el DDL. La configuración y rutas están en «Backend» al final de este archivo.
+Ambos portales usan autenticación de servidor y APIs REST con persistencia JDBC en Oracle. El abogado solo consulta expedientes que aparecen en audiencias asignadas a su cuenta. Los datos de la demanda y sus partes se leen del registro de Oficialía; el JSON de partes se obtiene del CLOB disponible en `OFICIALIA_REGISTROS`. Los peritajes se buscan en `SOLICITUDES`, `ASIGNACIONES`, `PERITOS` y `DICTAMENES`, vinculados por expediente o audiencia. Los anexos de Oficialía se consultan desde `OFICIALIA_ANEXOS` y sus URL guardadas. Los documentos de peritaje se sirven desde la raíz local configurada en `archivos.root` (`SGA_ARCHIVOS_ROOT`); si el archivo no está disponible se muestra un placeholder. Las filas de `SOLICITUD_PERITO` siguen ligadas solo a la cuenta del abogado. El DDL local incluye la tabla `OFICIALIA_ANEXOS`. La configuración y rutas están en «Backend» al final de este archivo.
+
+Para cargar los dos anexos PDF de prueba, conserva los archivos de `uploads/anexos-prueba/` bajo la raíz configurada en `SGA_ARCHIVOS_ROOT` y ejecuta `database/pruebas/anexos_audiencias.sql` contra Oracle. El script es idempotente y asigna ambos documentos al expediente `DEMO-M22-1796175424958-3`.
 
 ## Abrir en IntelliJ IDEA
 
@@ -69,7 +71,7 @@ Pulsa Ctrl+C para detenerlo. Para generar el WAR, ejecuta `./mvnw package` o `.\
 - **Audiencias y expedientes.** Los listados se filtran sobre filas asignadas al abogado autenticado. Detalles e historiales se vuelven a autorizar en el servidor; no se confía en el identificador enviado por el navegador.
 - **Agenda.** Programa audiencias solo para expedientes ya relacionados con la cuenta. Materia y mesas activas provienen de Oracle; las validaciones de fecha, mesa y disponibilidad se ejecutan en el servidor.
 - **Acta.** Para una audiencia activa en proceso, registra asistencia y contenido. La operación inserta o actualiza la fila única de `ACTAS`; el contenido no se guarda en `localStorage`.
-- **Solicitudes de perito.** Se muestran las filas de `SOLICITUD_PERITO` enlazadas al abogado. El DDL no las enlaza con expedientes.
+- **Solicitudes de perito.** Se muestran las filas de `SOLICITUD_PERITO` enlazadas al abogado. El DDL no las enlaza con expedientes; son distintas de las solicitudes de evaluación de `SOLICITUDES`, que sí tienen perito y dictamen.
 - **Perfil.** Correo y contraseña se actualizan en `USUARIOS` con verificación de contraseña actual. Cerrar sesión invalida la sesión HTTP.
 
 ## Código y persistencia
@@ -157,7 +159,7 @@ APIs REST en JSON sobre Oracle Autonomous Database. Administración y portal del
 | `SGA_DB_ALIAS` | Alias de `tnsnames.ora`. Por defecto `integradoranat_tp`. |
 | `SGA_ADMIN_CORREO`, `SGA_ADMIN_CLAVE` | Opcionales: crean el primer administrador de audiencias si ese correo no existe. La contraseña debe cumplir la política (8+, número y carácter especial). |
 
-Al arrancar, `Inicializador` inserta (si faltan) las materias Judicial, Familiar, Mercantil y Social, porque el DDL no siembra ese catálogo y las mesas dependen de él, y crea el administrador inicial si se definieron las dos variables anteriores. Si la base no responde, el servidor arranca igualmente y avisa en consola.
+Al arrancar, `Inicializador` inserta (si faltan) las materias Familiar, Mercantil, Judicial y Civil, porque el DDL no siembra ese catálogo y las mesas dependen de él. El formulario y la API de mesas solo permiten esas cuatro materias. También crea el administrador inicial si se definieron las dos variables anteriores. Si la base no responde, el servidor arranca igualmente y avisa en consola.
 
 ### Endpoints
 
@@ -195,5 +197,5 @@ Todos devuelven JSON; los errores tienen la forma `{"error":"mensaje"}`. Las esc
 ### Diferencias con la demo anterior
 
 - La API no devuelve contraseñas: en edición de abogado el campo es «Nueva contraseña (opcional)» y en consulta no aparece. El perfil exige la contraseña actual para guardar.
-- Actor y demandado no existen en el esquema (las tablas de Oficialía son mínimas), por lo que la tabla de audiencias muestra el abogado asignado en lugar de las partes.
+- Los datos de actor y demandado provienen del CLOB JSON de la demanda en Oficialía. Las audiencias muestran al abogado asignado en su listado; sus detalles cargan las partes y representantes de ese mismo registro.
 - El correo nuevo del abogado se guarda directamente; el envío del correo de confirmación (DFR 2.2 y 2.3) no está implementado.

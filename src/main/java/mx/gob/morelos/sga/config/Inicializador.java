@@ -13,7 +13,7 @@ import mx.gob.morelos.sga.util.Validador;
  *  - un administrador de audiencias, solo si se definen SGA_ADMIN_CORREO y SGA_ADMIN_CLAVE.
  */
 public final class Inicializador {
-    private static final String[] MATERIAS = {"Judicial", "Familiar", "Mercantil", "Social"};
+    private static final String[] MATERIAS = {"Familiar", "Mercantil", "Judicial", "Civil"};
     private Inicializador() {}
 
     public static void ejecutar() {

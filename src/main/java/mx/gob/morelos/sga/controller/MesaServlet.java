@@ -5,13 +5,14 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import mx.gob.morelos.sga.dao.MesaDAO;
 import mx.gob.morelos.sga.util.Json;
+import mx.gob.morelos.sga.util.Texto;
 
 /**
  * Mesas (DFR módulo 3).
  *   GET    /api/admin/mesas?id=&materia=
  *   GET    /api/admin/mesas/{id}
- *   POST   /api/admin/mesas                {materia}
- *   PUT    /api/admin/mesas/{id}           {materia}
+ *   POST   /api/admin/mesas                {materia, abogadoId}
+ *   PUT    /api/admin/mesas/{id}           {materia, abogadoId}
  *   PATCH  /api/admin/mesas/{id}/estado    {activa?}
  *   DELETE /api/admin/mesas/{id}
  *   GET    /api/admin/materias             catálogo de materias
@@ -30,16 +31,20 @@ public final class MesaServlet extends ApiServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse res) throws IOException {
         exigirRuta(segmentos(req), 0, null);
-        String materia = Json.cuerpo(req).requerido("materia", "La materia");
-        Json.escribir(res, 201, dao.crear(materia, usuario(req).idUsuario()));
+        var b = Json.cuerpo(req);
+        String materia = b.requerido("materia", "La materia");
+        long abogadoId = Texto.idNumerico(b.requerido("abogadoId", "El abogado de audiencia"));
+        Json.escribir(res, 201, dao.crear(materia, abogadoId, usuario(req).idUsuario()));
     }
 
     @Override
     protected void doPut(HttpServletRequest req, HttpServletResponse res) throws IOException {
         String[] ruta = segmentos(req);
         exigirRuta(ruta, 1, null);
-        String materia = Json.cuerpo(req).requerido("materia", "La materia");
-        Json.escribir(res, 200, dao.actualizar(id(ruta), materia, usuario(req).idUsuario()));
+        var b = Json.cuerpo(req);
+        String materia = b.requerido("materia", "La materia");
+        long abogadoId = Texto.idNumerico(b.requerido("abogadoId", "El abogado de audiencia"));
+        Json.escribir(res, 200, dao.actualizar(id(ruta), materia, abogadoId, usuario(req).idUsuario()));
     }
 
     @Override

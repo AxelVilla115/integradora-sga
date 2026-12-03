@@ -137,6 +137,9 @@ body[data-ruta="audiencias"] .tabla-audiencias{min-width:900px}
 .sin-corte{white-space:nowrap}
 .pastilla{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:32px;padding:3px 12px;border-radius:999px;font-size:12px;font-weight:650;white-space:nowrap;color:var(--verde-tierra);background:var(--verde-claro)}
 .pastilla i{width:7px;height:7px;background:#64835b;border-radius:50%}
+.pastilla.proceso{color:var(--verde-tierra);background:var(--verde-claro)}
+.pastilla.proceso i{background:#64835b}
+.indicador-resolucion{display:inline-flex;align-items:center;margin:0;padding:4px 10px;border-radius:999px;background:var(--verde-claro);color:var(--verde-tierra);font-size:12px;font-weight:650;white-space:nowrap}
 .pastilla.fin i{background:#939c8c}
 .pastilla.pendiente,.pastilla.materia{color:#756734;background:#faf9ef;border:1px solid #d3c99d}
 .pendiente i{background:var(--dorado)}
@@ -178,6 +181,14 @@ dd{font-size:14px;overflow-wrap:anywhere}
 .fila-sesion{display:flex;align-items:center;gap:16px;padding:19px 22px;margin-bottom:12px;font-size:14px}
 .fila-sesion>div{margin-right:auto}
 .peritaje{grid-template-columns:2fr 3.25fr}
+.solicitud-perito{min-height:230px;display:grid;place-items:center;border:1px dashed #8c9387;border-radius:10px;box-shadow:none}
+.solicitud-perito-contenido{display:flex;flex-direction:column;align-items:center;gap:10px;padding:30px 20px;text-align:center}
+.solicitud-perito-contenido>.icon{width:25px;height:25px;color:var(--muted)}
+.solicitud-perito-contenido h2{font-size:18px;line-height:1.4}
+.solicitud-perito-contenido p{margin:0;color:var(--muted);font-size:13px}
+.solicitud-perito-campos{gap:12px}
+.campo-solicitud-perito{margin-top:15px}
+.area-solicitud-perito{height:auto;min-height:110px;padding:11px 14px;resize:vertical}
 .peritaje h3{margin:12px 0 3px}
 .peritaje p,.lectura{color:var(--gris);line-height:1.8}
 .peritaje small{margin-top:20px}
@@ -190,6 +201,28 @@ dd{font-size:14px;overflow-wrap:anywhere}
 .area-tabs .tabs{border-top:0}
 .fondo-tab{padding:24px;background:var(--banda)}
 .anexos{min-width:665px;font-size:13px}
+.acta-panel{margin-top:0;border-radius:0 0 12px 12px;background:var(--banda)}
+#resumen.resumen{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 24px;padding:0;background:white}
+#resumen.resumen>div{padding:14px 18px}
+#resumen.resumen>div+div{border-left:1px solid var(--borde)}
+#resumen.resumen>div:nth-child(odd){border-right:0}
+.acta-contenido{padding:18px 20px 20px}
+.editor-panel{overflow:hidden;background:white;border:1px solid var(--borde);border-radius:9px}
+.editor-pie{display:flex;justify-content:space-between;gap:15px;padding:8px 16px;border-top:1px solid var(--borde);background:white;color:var(--muted);font-size:11px}
+.opcion-resolutiva{display:flex;align-items:flex-start;gap:11px;margin:16px 0 0;padding:13px 15px;border:1px solid var(--borde);border-radius:8px;background:#fbfbf6;cursor:pointer}
+.opcion-resolutiva input{margin-top:4px;accent-color:var(--verde-tierra)}
+.opcion-resolutiva span{display:grid;gap:3px}
+.opcion-resolutiva small{color:var(--muted)}
+.acciones-acta{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.datos-reprogramacion{padding:14px 16px;margin-bottom:18px;background:var(--banda);border-radius:8px;box-shadow:none}
+.datos-reprogramacion b{display:block;color:var(--verde-tierra);font-size:13px}
+.datos-reprogramacion small{margin-top:3px}
+.campos-reprogramacion{gap:12px}
+.mesa-reprogramacion{margin-top:15px}
+.mesa-reprogramacion .form-control{height:39px}
+.anexos-vacios{padding:28px}
+.anexos-vacios h2{font-size:18px;margin-bottom:8px}
+.anexos-vacios p{margin:0}
 .barra-editor{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:10px 14px;background:var(--banda);border-bottom:1px solid var(--borde)}
 .barra-editor select{width:128px;margin:0;height:34px;font-size:12px;background-color:white}
 .grupo-formato{display:flex;align-items:center;gap:1px;border-left:1px solid var(--borde);padding-left:5px}
@@ -283,3 +316,12 @@ body[data-ruta=acceso] main{margin:0;display:grid;place-items:center;min-height:
 /* Acceso común a los dos portales de la demostración. */
 .boton.cambiar-portal{width:100%;margin-bottom:8px;background:transparent;color:white;border-color:#9aa58d}
 .boton.cambiar-portal:hover,.boton.cambiar-portal:focus-visible{background:#5d704f;color:white;border-color:#d6d9cb}
+
+.identidad-abogado{display:flex;align-items:center;gap:10px}.identidad-abogado>div{display:grid;gap:3px}.identidad-abogado small{color:var(--muted);font-size:11px}.avatar-abogado{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--verde-tierra);color:#fff;font-size:12px;font-weight:700}
+.descripcion-hechos{padding:22px 26px;margin-bottom:18px}.descripcion-hechos p:last-child{margin:0;color:var(--gris);line-height:1.7}
+
+.peritaje-registro{margin-bottom:22px}.ficha-perito .avatar-perito{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--verde-claro);color:var(--verde-tierra);font-weight:700}.ficha-perito h3{margin:14px 0 3px}.ficha-perito>p{color:var(--muted);margin-bottom:18px}.datos-perito{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0;padding-top:16px;border-top:1px solid var(--borde)}.datos-perito dd{overflow-wrap:anywhere}.descripcion-peritaje p{color:var(--gris);line-height:1.8}.descripcion-peritaje small{margin-top:16px;color:var(--muted)}.documento-peritaje{margin-top:18px}.visor-peritaje{display:block;width:100%;height:min(75vh,850px);min-height:480px;border:1px solid var(--borde);border-radius:10px;background:white}.placeholder-documento{min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}.placeholder-documento b{color:var(--tinta)}.placeholder-documento span{color:var(--muted);font-size:13px}
+@media(max-width:760px){.datos-perito{grid-template-columns:1fr}.visor-peritaje{min-height:350px}}
+@media(max-width:760px){#resumen.resumen{grid-template-columns:repeat(2,minmax(0,1fr))}.acta-contenido{padding:12px}.acciones-acta{flex-wrap:wrap}.acciones-acta .boton{flex:1}}
+
+.folio-perito{display:block;margin-top:18px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
