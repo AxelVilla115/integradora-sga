@@ -93,47 +93,51 @@ public final class AbogadoPortalService {
     }
 
     public DemandaDetallePortal demanda(long idUsuario, String folio) {
+        return demanda(idUsuario, folio, null);
+    }
+
+    public DemandaDetallePortal demanda(long idUsuario, String folio, Long idAudiencia) {
         return Tx.leer(c -> {
             long idAbogado = requerirIdAbogado(dao.perfil(c, idUsuario));
             ExpedientePortal demanda = dao.demandas(c, idAbogado).stream().filter(d -> d.folio().equals(folio)).findFirst()
                     .orElseThrow(() -> ApiException.noEncontrada("No se encontró la demanda registrada."));
+            if (idAudiencia != null) {
+                var audiencia = dao.audiencia(c, idAudiencia, idAbogado);
+                if (audiencia == null || !audiencia.folio().equals(folio)) throw ApiException.noEncontrada("No se encontró la audiencia.");
+            }
             return new DemandaDetallePortal(demanda.folio(), demanda.materia(), demanda.totalAudiencias(),
                     demanda.pendientes(), dao.descripcionHechos(c, folio), dao.datosRegistro(c, folio),
-                    dao.peritajes(c, folio), dao.solicitudPeritoEnviada(c, folio), dao.resolucionEmitida(c, folio));
+                    dao.peritajes(c, folio, idAudiencia), idAudiencia != null && dao.solicitudPeritoEnviada(c, folio, idAudiencia), dao.resolucionEmitida(c, folio));
         });
     }
 
     public OpcionesPeritaje opcionesSolicitudPerito(long idUsuario) {
         return Tx.leer(c -> {
             requerirIdAbogado(dao.perfil(c, idUsuario));
-            return new OpcionesPeritaje(dao.municipiosPeritaje(c), dao.especialidadesPeritaje(c));
+            return new OpcionesPeritaje(dao.municipiosPeritaje(c));
         });
     }
 
-    public String solicitarPerito(long idUsuario, String folio, long idMunicipio, long idEspecialidad,
-                                  String juzgado, String descripcion, LocalDate fechaLimite) {
+    public String solicitarPerito(long idUsuario, long idAudiencia, String folio, long idMunicipio,
+                                  String descripcion, LocalDate fechaLimite) {
         return Tx.escribir(c -> {
             long idAbogado = requerirIdAbogado(dao.perfil(c, idUsuario));
-            boolean autorizada = dao.demandas(c, idAbogado).stream().anyMatch(d -> d.folio().equals(folio));
-            if (!autorizada) throw ApiException.noEncontrada("No se encontró la demanda asignada a esta cuenta.");
+            var audiencia = dao.audiencia(c, idAudiencia, idAbogado);
+            if (audiencia == null || !audiencia.folio().equals(folio)) throw ApiException.noEncontrada("No se encontró la audiencia asignada a esta cuenta.");
 
             long idRegistro = dao.bloquearRegistroParaSolicitud(c, folio);
-            if (dao.solicitudPeritoEnviada(c, folio))
-                throw ApiException.conflicto("Ya existe una solicitud de perito para este expediente.");
+            if (dao.solicitudPeritoEnviada(c, folio, idAudiencia))
+                throw ApiException.conflicto("Ya existe una solicitud de perito para esta audiencia.");
             if (dao.municipiosPeritaje(c).stream().noneMatch(m -> m.id() == idMunicipio))
                 throw ApiException.invalida("Selecciona un municipio válido.");
-            if (dao.especialidadesPeritaje(c).stream().noneMatch(e -> e.id() == idEspecialidad))
-                throw ApiException.invalida("Selecciona una especialidad válida.");
-            String origen = juzgado == null ? "" : juzgado.trim();
             String caso = descripcion == null ? "" : descripcion.trim();
-            if (origen.isEmpty() || origen.length() > 150) throw ApiException.invalida("Escribe el juzgado de origen (máximo 150 caracteres).");
             if (caso.isEmpty()) throw ApiException.invalida("Describe el caso para el perito.");
             if (fechaLimite.isBefore(LocalDate.now(Validador.ZONA))) throw ApiException.invalida("La fecha límite no puede ser anterior a hoy.");
 
             String numeroExpediente = dao.numeroExpediente(c, folio);
             long idAdmin = dao.adminRegistroPeritaje(c);
             String folioSolicitud = "SP-" + idRegistro + "-" + UUID.randomUUID().toString().substring(0, 12);
-            dao.insertarSolicitudPeritaje(c, idAdmin, idMunicipio, idEspecialidad, folioSolicitud, origen,
+            dao.insertarSolicitudPeritaje(c, idAudiencia, idAdmin, idMunicipio, folioSolicitud,
                     numeroExpediente, caso, Timestamp.valueOf(fechaLimite.atTime(23, 59, 59)));
             AuditoriaDAO.registrar(c, idUsuario, "PERITAJE", folio, "SOLICITAR",
                     "Solicitud " + folioSolicitud + " para el expediente " + numeroExpediente);

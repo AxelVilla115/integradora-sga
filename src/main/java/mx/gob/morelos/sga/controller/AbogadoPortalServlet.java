@@ -52,7 +52,11 @@ public final class AbogadoPortalServlet extends ApiServlet {
         else if (r.length == 1 && r[0].equals("expedientes")) Json.escribir(res, 200, servicio.expedientes(usuario));
         else if (r.length == 1 && r[0].equals("agenda")) Json.escribir(res, 200, servicio.agenda(usuario));
         else if (r.length == 1 && r[0].equals("demandas")) Json.escribir(res, 200, servicio.demandas(usuario));
-        else if (r.length == 2 && r[0].equals("demandas")) Json.escribir(res, 200, servicio.demanda(usuario, r[1]));
+        else if (r.length == 2 && r[0].equals("demandas")) {
+            String audiencia = req.getParameter("audienciaId");
+            Json.escribir(res, 200, audiencia == null ? servicio.demanda(usuario, r[1])
+                    : servicio.demanda(usuario, r[1], Texto.idNumerico(audiencia)));
+        }
         else if (r.length == 3 && r[0].equals("expedientes") && r[2].equals("audiencias"))
             Json.escribir(res, 200, servicio.historial(usuario, r[1]));
         else if (r.length == 1 && r[0].equals("mesas")) Json.escribir(res, 200, servicio.mesas(usuario, req.getParameter("materia")));
@@ -102,11 +106,9 @@ public final class AbogadoPortalServlet extends ApiServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse res) throws IOException {
         String[] r = segmentos(req);
         Cuerpo b = Json.cuerpo(req);
-        if (r.length == 3 && r[0].equals("demandas") && r[2].equals("solicitud-perito")) {
-            String folioSolicitud = servicio.solicitarPerito(usuario(req).idUsuario(), r[1],
+        if (r.length == 4 && r[0].equals("audiencias") && r[2].equals("solicitud-perito")) {
+            String folioSolicitud = servicio.solicitarPerito(usuario(req).idUsuario(), Texto.idNumerico(r[1]), r[3],
                     Texto.idNumerico(b.requerido("municipioId", "El municipio")),
-                    Texto.idNumerico(b.requerido("especialidadId", "La especialidad")),
-                    b.requerido("juzgado", "El juzgado de origen"),
                     b.requerido("descripcion", "La descripción del caso"),
                     Validador.fecha(b.texto("fechaLimite")));
             Json.escribir(res, 201, folioSolicitud);

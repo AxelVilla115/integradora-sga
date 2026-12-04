@@ -133,13 +133,13 @@ function partesDemanda(datosRegistro) {
     }).join("")}</div></section>`;
 }
 
-function panelPeritajes(demanda) {
+function panelPeritajes(demanda, audienciaId) {
   const peritajes = demanda.peritajes || [];
   if (!peritajes.length) return `<section class="panel solicitud-perito"><div class="solicitud-perito-contenido">${icono("user")}
     <h2>Sin perito asignado</h2><p>Este expediente todavía no cuenta con un especialista.</p>
     ${demanda.solicitudPeritoEnviada
       ? '<button type="button" class="btn boton principal" disabled>Solicitud enviada</button>'
-      : '<button type="button" class="btn boton principal" id="solicitar-perito">Solicitar perito</button>'}
+      : (audienciaId == null ? '<button type="button" class="btn boton principal" disabled>Selecciona una audiencia para solicitar perito</button>' : '<button type="button" class="btn boton principal" id="solicitar-perito">Solicitar perito</button>')}
     </div></section>`;
   return peritajes.map(p => {
     const nombre = p.nombre || "Perito sin nombre registrado";
@@ -161,15 +161,15 @@ function panelPeritajes(demanda) {
   }).join("");
 }
 
-function pintarPanelPeritaje(panel, demanda) {
-  panel.innerHTML = panelPeritajes(demanda);
+function pintarPanelPeritaje(panel, demanda, audienciaId) {
+  panel.innerHTML = panelPeritajes(demanda, audienciaId);
   const boton = $("#solicitar-perito");
   if (!boton) return;
   boton.onclick = async () => {
     try {
       const opciones = await datos.opcionesSolicitudPerito();
-      if (!opciones.municipios.length || !opciones.especialidades.length) {
-        aviso("No hay municipios o especialidades disponibles para solicitar un perito.");
+      if (!opciones.municipios.length) {
+        aviso("No hay municipios disponibles para solicitar un perito.");
         return;
       }
       const hoy = new Date();
@@ -177,18 +177,14 @@ function pintarPanelPeritaje(panel, demanda) {
       const fechaTexto = fecha => `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, "0")}-${String(fecha.getDate()).padStart(2, "0")}`;
       modal({
         titulo: "Solicitar perito", leyenda: "Expediente " + escapar(demanda.folio), confirmar: "Enviar solicitud",
-        contenido: `<div class="dos-columnas solicitud-perito-campos">
-          <label>Municipio de la demanda<select class="form-select" name="municipioId" required><option value="">Selecciona un municipio</option>${opciones.municipios.map(x => `<option value="${x.id}">${escapar(x.nombre)}</option>`).join("")}</select></label>
-          <label>Especialidad<select class="form-select" name="especialidadId" required><option value="">Selecciona una especialidad</option>${opciones.especialidades.map(x => `<option value="${x.id}">${escapar(x.nombre)}</option>`).join("")}</select></label>
-        </div><label class="campo-solicitud-perito">Juzgado de origen<input class="form-control" name="juzgado" maxlength="150" required placeholder="Nombre del juzgado"></label>
+        contenido: `<label class="campo-solicitud-perito">Municipio de la demanda<select class="form-select" name="municipioId" required><option value="">Selecciona un municipio</option>${opciones.municipios.map(x => `<option value="${x.id}">${escapar(x.nombre)}</option>`).join("")}</select></label>
         <label class="campo-solicitud-perito">Descripción del caso<textarea class="form-control area-solicitud-perito" name="descripcion" required placeholder="Describe brevemente el caso y el peritaje requerido"></textarea></label>
         <label class="campo-solicitud-perito">Fecha límite<input class="form-control" type="date" name="fechaLimite" min="${fechaTexto(fechaMinima)}" required></label>`,
         aceptar: async f => {
           const datosSolicitud = Object.fromEntries(f);
           datosSolicitud.municipioId = Number(datosSolicitud.municipioId);
-          datosSolicitud.especialidadId = Number(datosSolicitud.especialidadId);
-          await datos.solicitarPerito(demanda.folio, datosSolicitud);
-          pintarPanelPeritaje(panel, await datos.consultarDemanda(demanda.folio));
+          await datos.solicitarPerito(audienciaId, demanda.folio, datosSolicitud);
+          pintarPanelPeritaje(panel, await datos.consultarDemanda(demanda.folio, audienciaId), audienciaId);
           aviso("La solicitud de perito fue enviada.");
         }
       });
@@ -196,7 +192,6 @@ function pintarPanelPeritaje(panel, demanda) {
       const botonEnviar = formulario?.querySelector('button[type="submit"]');
       const validarSolicitud = () => {
         if (botonEnviar) botonEnviar.disabled = !formulario.checkValidity()
-          || !String(formulario.elements.juzgado.value).trim()
           || !String(formulario.elements.descripcion.value).trim();
       };
       formulario?.addEventListener("input", validarSolicitud);
@@ -321,7 +316,7 @@ export async function iniciarFicha() {
       });
     };
     const [demanda, sesiones, actaInicial] = await Promise.all([
-      datos.consultarDemanda(a.folio), datos.historial(a.folio), datos.leerActa(a.id)
+      datos.consultarDemanda(a.folio, a.id), datos.historial(a.folio), datos.leerActa(a.id)
     ]);
     let acta = actaInicial;
     function pintarResumen() {
@@ -361,7 +356,7 @@ export async function iniciarFicha() {
         });
       } else if (tab === "demanda") panel.innerHTML = partesDemanda(demanda.datosRegistro);
       else if (tab === "audiencias") panel.innerHTML = historial(sesiones);
-      else if (tab === "peritaje") pintarPanelPeritaje(panel, demanda);
+      else if (tab === "peritaje") pintarPanelPeritaje(panel, demanda, a.id);
       else panel.innerHTML = panelAnexos(await datos.anexosAudiencia(a.id), a.id);
     }, params.get("tab") || "registro");
   } catch (err) {

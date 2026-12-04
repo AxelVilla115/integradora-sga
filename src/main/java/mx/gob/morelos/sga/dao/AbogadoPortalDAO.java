@@ -230,6 +230,10 @@ public final class AbogadoPortalDAO {
 
     /** Dictámenes periciales ligados al expediente por folio o número de expediente. */
     public List<PeritajePortal> peritajes(Connection c, String folio) throws SQLException {
+        return peritajes(c, folio, null);
+    }
+
+    public List<PeritajePortal> peritajes(Connection c, String folio, Long idAudiencia) throws SQLException {
         String sql = "SELECT d.ID_DICTAMEN, s.ID_SOLICITUD, NVL(a.ID_PERITO, d.ID_PERITO), "
                 + "p.NOMBRE, p.APELLIDOS, p.NUMERO_CEDULA, NULL, u.CORREO, esp.NOMBRE, mun.NOMBRE, "
                 + "p.DISPONIBLE, p.CARGA_ACTIVA, d.OBSERVACIONES_PERITO, d.RUTA_ARCHIVO_PDF, d.ESTADO_REVISION, "
@@ -244,10 +248,12 @@ public final class AbogadoPortalDAO {
                 + "LEFT JOIN USUARIOS u ON u.ID_USUARIO = p.ID_USUARIO "
                 + "LEFT JOIN ESPECIALIDADES esp ON esp.ID_ESPECIALIDAD = p.ID_ESPECIALIDAD "
                 + "LEFT JOIN MUNICIPIOS mun ON mun.ID_MUNICIPIO = p.ID_MUNICIPIO "
-                + "WHERE r.FOLIO = ? AND (a.ID_PERITO IS NOT NULL OR d.ID_PERITO IS NOT NULL) "
+                + "WHERE r.FOLIO = ? " + (idAudiencia == null ? "" : "AND s.ID_AUDIENCIA = ? ")
+                + "AND (a.ID_PERITO IS NOT NULL OR d.ID_PERITO IS NOT NULL) "
                 + "ORDER BY d.FECHA_ENTREGA DESC NULLS LAST, s.FECHA_REGISTRO DESC";
         try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, folio);
+            if (idAudiencia != null) ps.setLong(2, idAudiencia);
             try (ResultSet rs = ps.executeQuery()) {
                 List<PeritajePortal> r = new ArrayList<>();
                 while (rs.next()) {
@@ -305,13 +311,14 @@ public final class AbogadoPortalDAO {
         }
     }
 
-    public boolean solicitudPeritoEnviada(Connection c, String folio) throws SQLException {
+    public boolean solicitudPeritoEnviada(Connection c, String folio, long idAudiencia) throws SQLException {
         String sql = "SELECT 1 FROM OFICIALIA_REGISTROS r LEFT JOIN OFICIALIA_EXPEDIENTES ex ON ex.ID_REGISTRO = r.ID_REGISTRO "
                 + "JOIN SOLICITUDES s ON (s.FOLIO = r.FOLIO OR "
                 + "(ex.NUMERO_EXPEDIENTE IS NOT NULL AND s.NUMERO_EXPEDIENTE = ex.NUMERO_EXPEDIENTE)) "
-                + "WHERE r.FOLIO = ? FETCH FIRST 1 ROWS ONLY";
+                + "JOIN AUDIENCIAS au ON au.ID_AUDIENCIA = s.ID_AUDIENCIA AND au.ID_EXPEDIENTE = ex.ID_EXPEDIENTE "
+                + "WHERE r.FOLIO = ? AND au.ID_AUDIENCIA = ? FETCH FIRST 1 ROWS ONLY";
         try (PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, folio);
+            ps.setString(1, folio); ps.setLong(2, idAudiencia);
             try (ResultSet rs = ps.executeQuery()) { return rs.next(); }
         }
     }
@@ -326,21 +333,20 @@ public final class AbogadoPortalDAO {
         }
     }
 
-    public void insertarSolicitudPeritaje(Connection c, long idAdmin, long idMunicipio,
-                                           long idEspecialidad, String folioSolicitud, String juzgado,
+    public void insertarSolicitudPeritaje(Connection c, long idAudiencia, long idAdmin, long idMunicipio,
+                                           String folioSolicitud,
                                            String numeroExpediente, String descripcion, Timestamp fechaLimite) throws SQLException {
-        String sql = "INSERT INTO SOLICITUDES (ID_MUNICIPIO, ID_ESPECIALIDAD, ID_ADMIN_REGISTRO, FOLIO, "
+        String sql = "INSERT INTO SOLICITUDES (ID_AUDIENCIA, ID_MUNICIPIO, ID_ESPECIALIDAD, ID_ADMIN_REGISTRO, FOLIO, "
                 + "JUZGADO_ORIGEN, NUMERO_EXPEDIENTE, DESCRIPCION_CASO, FECHA_REGISTRO, FECHA_LIMITE, ESTADO) "
-                + "VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, ?, 'Pendiente')";
+                + "VALUES (?, ?, NULL, ?, ?, 'No especificado', ?, ?, CURRENT_TIMESTAMP, ?, 'Pendiente')";
         try (PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setLong(1, idMunicipio);
-            ps.setLong(2, idEspecialidad);
+            ps.setLong(1, idAudiencia);
+            ps.setLong(2, idMunicipio);
             ps.setLong(3, idAdmin);
             ps.setString(4, folioSolicitud);
-            ps.setString(5, juzgado);
-            ps.setString(6, numeroExpediente);
-            ps.setString(7, descripcion);
-            ps.setTimestamp(8, fechaLimite);
+            ps.setString(5, numeroExpediente);
+            ps.setString(6, descripcion);
+            ps.setTimestamp(7, fechaLimite);
             ps.executeUpdate();
         }
     }

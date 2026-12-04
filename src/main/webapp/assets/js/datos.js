@@ -41,9 +41,9 @@ export const anexosAudiencia = id => api("GET", "/abogado/audiencias/" + encodeU
 export const listarExpedientes = () => api("GET", "/abogado/expedientes");
 export const listarAgenda = () => api("GET", "/abogado/agenda");
 export const listarDemandas = () => api("GET", "/abogado/demandas");
-export const consultarDemanda = folio => api("GET", "/abogado/demandas/" + encodeURIComponent(folio));
+export const consultarDemanda = (folio, audienciaId) => api("GET", "/abogado/demandas/" + encodeURIComponent(folio) + (audienciaId == null ? "" : "?audienciaId=" + encodeURIComponent(audienciaId)));
 export const opcionesSolicitudPerito = () => api("GET", "/abogado/peritajes/opciones");
-export const solicitarPerito = (folio, datos) => api("POST", "/abogado/demandas/" + encodeURIComponent(folio) + "/solicitud-perito", datos);
+export const solicitarPerito = (audienciaId, folio, datos) => api("POST", "/abogado/audiencias/" + encodeURIComponent(audienciaId) + "/solicitud-perito/" + encodeURIComponent(folio), datos);
 export const historial = folio => api("GET", "/abogado/expedientes/" + encodeURIComponent(folio) + "/audiencias");
 export const listarMesas = materia => api("GET", "/abogado/mesas" + query({ materia }));
 export const programar = datos => api("POST", "/abogado/audiencias", datos);

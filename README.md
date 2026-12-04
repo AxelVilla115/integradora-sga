@@ -37,6 +37,8 @@ Las JSP administrativas están en `src/main/webapp/WEB-INF/views/admin*.jsp`, el
 
 Ambos portales usan autenticación de servidor y APIs REST con persistencia JDBC en Oracle. El abogado solo consulta expedientes que aparecen en audiencias asignadas a su cuenta. Los datos de la demanda y sus partes se leen del registro de Oficialía; el JSON de partes se obtiene del CLOB disponible en `OFICIALIA_REGISTROS`. Los peritajes se buscan en `SOLICITUDES`, `ASIGNACIONES`, `PERITOS` y `DICTAMENES`, vinculados por expediente o audiencia. Los anexos de Oficialía se consultan desde `OFICIALIA_ANEXOS` y sus URL guardadas. Los documentos de peritaje se sirven desde la raíz local configurada en `archivos.root` (`SGA_ARCHIVOS_ROOT`); si el archivo no está disponible se muestra un placeholder. Las filas de `SOLICITUD_PERITO` siguen ligadas solo a la cuenta del abogado. El DDL local incluye la tabla `OFICIALIA_ANEXOS`. La configuración y rutas están en «Backend» al final de este archivo.
 
+Las solicitudes de perito del portal se vinculan con una audiencia. En una base existente que aún no tiene esa relación, ejecutar `src/main/resources/db/migration/solicitudes_perito_por_audiencia.sql` en Oracle. Para dejar de requerir especialidad en el modal, ejecutar también `src/main/resources/db/migration/solicitud_perito_especialidad_opcional.sql`.
+
 Para cargar los dos anexos PDF de prueba, conserva los archivos de `uploads/anexos-prueba/` bajo la raíz configurada en `SGA_ARCHIVOS_ROOT` y ejecuta `database/pruebas/anexos_audiencias.sql` contra Oracle. El script es idempotente y asigna ambos documentos al expediente `DEMO-M22-1796175424958-3`.
 
 ## Abrir en IntelliJ IDEA
